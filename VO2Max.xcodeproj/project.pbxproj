@@ -1,0 +1,662 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0240D8A88FD3E97A166458C4 /* LevelsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04727A608DD7253FF5996099 /* LevelsView.swift */; };
+		02B75BB694A65246D739B1A2 /* RadialGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D6E6DCA4FA1AE75792477FE /* RadialGauge.swift */; };
+		1385DF3D28098AEFD7A40D63 /* EditProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8827CAD5CADADE7EFE41BE11 /* EditProfileView.swift */; };
+		340C3E300C0CA05611D0F723 /* VO2 Max Complication.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EA46E19D0EC620F45B7AA1A3 /* VO2 Max Complication.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		3EF051EC00CFFE9E73952D51 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0643C839B4C1188B2B56796F /* ContentView.swift */; };
+		3F27D467A536B0937AA4E3D7 /* HealthKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C72390CF6417E3F9920AB751 /* HealthKitManager.swift */; };
+		480A3FDFC0EAE401935A1E1C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BE8FF1B79D69E4AC0B22E231 /* Assets.xcassets */; };
+		62B21E8938C0F29476790253 /* VO2MaxWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1BE7596143E33F3315439F6 /* VO2MaxWidgetBundle.swift */; };
+		64949BAF5AA8D59F02A47001 /* OverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CDF6A45C86BC8F6BDCC9F54 /* OverviewView.swift */; };
+		68CC0E51D60B7A58C89923E8 /* VO2 Max Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 32C0ECBAF8FD21986547A77D /* VO2 Max Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6C16219EEC4FA08EB54FCE37 /* GaugeStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA74B8D97495080BAF7D3FCE /* GaugeStrip.swift */; };
+		76BF5978BBE5EA063B5161E1 /* TrendView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22BE81C3BE09E7D86C789303 /* TrendView.swift */; };
+		828AAAF013C8E3CC5521A10B /* WidgetHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 383E90515A7028E56B165794 /* WidgetHealth.swift */; };
+		8A660C16F237FE9048C59215 /* HealthKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C72390CF6417E3F9920AB751 /* HealthKitManager.swift */; };
+		92A9117CB807CB0C08FD54E9 /* GaugeStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA74B8D97495080BAF7D3FCE /* GaugeStrip.swift */; };
+		BD41ED466F54FDDFC4557037 /* VO2MaxClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00BFA3EAB5F82DF20B5B5688 /* VO2MaxClassifier.swift */; };
+		CD224A45D290148197BBB7E8 /* VO2MaxApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE912EFF03F5CA0D14D03B7D /* VO2MaxApp.swift */; };
+		D98A163CB7AE1C3009B38463 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 82C8E17479BF658110DA2BAD /* Assets.xcassets */; };
+		E4071F3C50C284B987AE2D2F /* VO2MaxClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00BFA3EAB5F82DF20B5B5688 /* VO2MaxClassifier.swift */; };
+		EE04CB037EF677398F057AAE /* PhoneRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A824FD1E05F9E9897161461 /* PhoneRootView.swift */; };
+		EFD2D4FAE52959F42CB9364D /* ShareCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54F6EC8E8F5D1B0AE019A567 /* ShareCard.swift */; };
+		F24875FD9AAC2817082F59BA /* VO2MaxPhoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98B7CCC6CAE57D06097505C2 /* VO2MaxPhoneApp.swift */; };
+		F5B999E4F953D808CAE1430D /* VO2MaxClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00BFA3EAB5F82DF20B5B5688 /* VO2MaxClassifier.swift */; };
+		F773E7331EE83135EC14077E /* VO2MaxComplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = C67CDCD3E1693E34203665AA /* VO2MaxComplication.swift */; };
+		FA07660BF553F8A1AF737C6B /* RadialGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D6E6DCA4FA1AE75792477FE /* RadialGauge.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3658B57DF9C3615F7C5AA065 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5258708AEF30B3F51D961C38 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CF74277869E69BCB0A20751E;
+			remoteInfo = "VO2 Max Complication";
+		};
+		44808684B7D0E94B53A9146D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5258708AEF30B3F51D961C38 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 846DA1C2D3A29266B95883ED;
+			remoteInfo = "VO2 Max Watch App";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		44CBE0D16ADD5B2F8C6DEEAB /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				340C3E300C0CA05611D0F723 /* VO2 Max Complication.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A05A8142680057F9E41FB2A3 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				68CC0E51D60B7A58C89923E8 /* VO2 Max Watch App.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		00BFA3EAB5F82DF20B5B5688 /* VO2MaxClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxClassifier.swift; sourceTree = "<group>"; };
+		04727A608DD7253FF5996099 /* LevelsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelsView.swift; sourceTree = "<group>"; };
+		0643C839B4C1188B2B56796F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		09D833CE09025287ADD172FF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		22BE81C3BE09E7D86C789303 /* TrendView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendView.swift; sourceTree = "<group>"; };
+		241FF82C84729096F66261D3 /* VO2Max.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = VO2Max.entitlements; sourceTree = "<group>"; };
+		24703EBCAB3CC394CF16BCE1 /* VO2MaxComplication.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = VO2MaxComplication.entitlements; sourceTree = "<group>"; };
+		286607193C6DAF9192595C18 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		2C30FB1F1578B296F3E2441C /* VO2 Max.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "VO2 Max.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		32C0ECBAF8FD21986547A77D /* VO2 Max Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "VO2 Max Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		383E90515A7028E56B165794 /* WidgetHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetHealth.swift; sourceTree = "<group>"; };
+		3A824FD1E05F9E9897161461 /* PhoneRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneRootView.swift; sourceTree = "<group>"; };
+		54F6EC8E8F5D1B0AE019A567 /* ShareCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareCard.swift; sourceTree = "<group>"; };
+		6CDF6A45C86BC8F6BDCC9F54 /* OverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewView.swift; sourceTree = "<group>"; };
+		7D6E6DCA4FA1AE75792477FE /* RadialGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadialGauge.swift; sourceTree = "<group>"; };
+		82C8E17479BF658110DA2BAD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8827CAD5CADADE7EFE41BE11 /* EditProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditProfileView.swift; sourceTree = "<group>"; };
+		98B7CCC6CAE57D06097505C2 /* VO2MaxPhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxPhoneApp.swift; sourceTree = "<group>"; };
+		B1BE7596143E33F3315439F6 /* VO2MaxWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxWidgetBundle.swift; sourceTree = "<group>"; };
+		BE8FF1B79D69E4AC0B22E231 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C67CDCD3E1693E34203665AA /* VO2MaxComplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxComplication.swift; sourceTree = "<group>"; };
+		C72390CF6417E3F9920AB751 /* HealthKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitManager.swift; sourceTree = "<group>"; };
+		EA46E19D0EC620F45B7AA1A3 /* VO2 Max Complication.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "VO2 Max Complication.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		EA74B8D97495080BAF7D3FCE /* GaugeStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GaugeStrip.swift; sourceTree = "<group>"; };
+		F16FB4BC2921816F3951FCCC /* VO2MaxPhone.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = VO2MaxPhone.entitlements; sourceTree = "<group>"; };
+		F62B27370F57E82A57DDFD5C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		FE912EFF03F5CA0D14D03B7D /* VO2MaxApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		6D45CB00D353A70E86EDDE83 = {
+			isa = PBXGroup;
+			children = (
+				DCD5858D5224189D6EE3F834 /* VO2 Max Complication */,
+				7F613DD1FA021C4C71256D80 /* VO2 Max iOS App */,
+				F33E4445942036C5033C9BD7 /* VO2 Max Watch App */,
+				6E05AB3584D871C17FCBB723 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6E05AB3584D871C17FCBB723 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				EA46E19D0EC620F45B7AA1A3 /* VO2 Max Complication.appex */,
+				32C0ECBAF8FD21986547A77D /* VO2 Max Watch App.app */,
+				2C30FB1F1578B296F3E2441C /* VO2 Max.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7F613DD1FA021C4C71256D80 /* VO2 Max iOS App */ = {
+			isa = PBXGroup;
+			children = (
+				BE8FF1B79D69E4AC0B22E231 /* Assets.xcassets */,
+				8827CAD5CADADE7EFE41BE11 /* EditProfileView.swift */,
+				F62B27370F57E82A57DDFD5C /* Info.plist */,
+				3A824FD1E05F9E9897161461 /* PhoneRootView.swift */,
+				54F6EC8E8F5D1B0AE019A567 /* ShareCard.swift */,
+				F16FB4BC2921816F3951FCCC /* VO2MaxPhone.entitlements */,
+				98B7CCC6CAE57D06097505C2 /* VO2MaxPhoneApp.swift */,
+			);
+			path = "VO2 Max iOS App";
+			sourceTree = "<group>";
+		};
+		DCD5858D5224189D6EE3F834 /* VO2 Max Complication */ = {
+			isa = PBXGroup;
+			children = (
+				09D833CE09025287ADD172FF /* Info.plist */,
+				24703EBCAB3CC394CF16BCE1 /* VO2MaxComplication.entitlements */,
+				C67CDCD3E1693E34203665AA /* VO2MaxComplication.swift */,
+				B1BE7596143E33F3315439F6 /* VO2MaxWidgetBundle.swift */,
+				383E90515A7028E56B165794 /* WidgetHealth.swift */,
+			);
+			path = "VO2 Max Complication";
+			sourceTree = "<group>";
+		};
+		F33E4445942036C5033C9BD7 /* VO2 Max Watch App */ = {
+			isa = PBXGroup;
+			children = (
+				82C8E17479BF658110DA2BAD /* Assets.xcassets */,
+				0643C839B4C1188B2B56796F /* ContentView.swift */,
+				EA74B8D97495080BAF7D3FCE /* GaugeStrip.swift */,
+				C72390CF6417E3F9920AB751 /* HealthKitManager.swift */,
+				286607193C6DAF9192595C18 /* Info.plist */,
+				04727A608DD7253FF5996099 /* LevelsView.swift */,
+				6CDF6A45C86BC8F6BDCC9F54 /* OverviewView.swift */,
+				7D6E6DCA4FA1AE75792477FE /* RadialGauge.swift */,
+				22BE81C3BE09E7D86C789303 /* TrendView.swift */,
+				241FF82C84729096F66261D3 /* VO2Max.entitlements */,
+				FE912EFF03F5CA0D14D03B7D /* VO2MaxApp.swift */,
+				00BFA3EAB5F82DF20B5B5688 /* VO2MaxClassifier.swift */,
+			);
+			path = "VO2 Max Watch App";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		846DA1C2D3A29266B95883ED /* VO2 Max Watch App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F8146A1451A51BB2C531616C /* Build configuration list for PBXNativeTarget "VO2 Max Watch App" */;
+			buildPhases = (
+				E611143FB869A0EA68425DB0 /* Sources */,
+				38AE93CB470232AC782AC7FB /* Resources */,
+				44CBE0D16ADD5B2F8C6DEEAB /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FE871714AF6151E6E58CFFB0 /* PBXTargetDependency */,
+			);
+			name = "VO2 Max Watch App";
+			packageProductDependencies = (
+			);
+			productName = "VO2 Max Watch App";
+			productReference = 32C0ECBAF8FD21986547A77D /* VO2 Max Watch App.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B37AADBED2AE6BE0FE0BDA04 /* VO2 Max */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E4CF9BF85F7F7B8FB6BDE9EA /* Build configuration list for PBXNativeTarget "VO2 Max" */;
+			buildPhases = (
+				821DDA575F53878B34E3580A /* Sources */,
+				29078E4890CC333775059742 /* Resources */,
+				A05A8142680057F9E41FB2A3 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C40B8C438AD21B406BF5AA73 /* PBXTargetDependency */,
+			);
+			name = "VO2 Max";
+			packageProductDependencies = (
+			);
+			productName = "VO2 Max";
+			productReference = 2C30FB1F1578B296F3E2441C /* VO2 Max.app */;
+			productType = "com.apple.product-type.application";
+		};
+		CF74277869E69BCB0A20751E /* VO2 Max Complication */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5E2C761E0FA035213D6B2CDE /* Build configuration list for PBXNativeTarget "VO2 Max Complication" */;
+			buildPhases = (
+				AF50D053FD287AF775CE1E49 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "VO2 Max Complication";
+			packageProductDependencies = (
+			);
+			productName = "VO2 Max Complication";
+			productReference = EA46E19D0EC620F45B7AA1A3 /* VO2 Max Complication.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5258708AEF30B3F51D961C38 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					846DA1C2D3A29266B95883ED = {
+						DevelopmentTeam = MP6E8CFUU7;
+						ProvisioningStyle = Automatic;
+					};
+					B37AADBED2AE6BE0FE0BDA04 = {
+						DevelopmentTeam = MP6E8CFUU7;
+						ProvisioningStyle = Automatic;
+					};
+					CF74277869E69BCB0A20751E = {
+						DevelopmentTeam = MP6E8CFUU7;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 4B91AE0889640C6375C483EF /* Build configuration list for PBXProject "VO2Max" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 6D45CB00D353A70E86EDDE83;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6E05AB3584D871C17FCBB723 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B37AADBED2AE6BE0FE0BDA04 /* VO2 Max */,
+				CF74277869E69BCB0A20751E /* VO2 Max Complication */,
+				846DA1C2D3A29266B95883ED /* VO2 Max Watch App */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		29078E4890CC333775059742 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				480A3FDFC0EAE401935A1E1C /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		38AE93CB470232AC782AC7FB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D98A163CB7AE1C3009B38463 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		821DDA575F53878B34E3580A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1385DF3D28098AEFD7A40D63 /* EditProfileView.swift in Sources */,
+				6C16219EEC4FA08EB54FCE37 /* GaugeStrip.swift in Sources */,
+				8A660C16F237FE9048C59215 /* HealthKitManager.swift in Sources */,
+				EE04CB037EF677398F057AAE /* PhoneRootView.swift in Sources */,
+				02B75BB694A65246D739B1A2 /* RadialGauge.swift in Sources */,
+				EFD2D4FAE52959F42CB9364D /* ShareCard.swift in Sources */,
+				BD41ED466F54FDDFC4557037 /* VO2MaxClassifier.swift in Sources */,
+				F24875FD9AAC2817082F59BA /* VO2MaxPhoneApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AF50D053FD287AF775CE1E49 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F5B999E4F953D808CAE1430D /* VO2MaxClassifier.swift in Sources */,
+				F773E7331EE83135EC14077E /* VO2MaxComplication.swift in Sources */,
+				62B21E8938C0F29476790253 /* VO2MaxWidgetBundle.swift in Sources */,
+				828AAAF013C8E3CC5521A10B /* WidgetHealth.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E611143FB869A0EA68425DB0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3EF051EC00CFFE9E73952D51 /* ContentView.swift in Sources */,
+				92A9117CB807CB0C08FD54E9 /* GaugeStrip.swift in Sources */,
+				3F27D467A536B0937AA4E3D7 /* HealthKitManager.swift in Sources */,
+				0240D8A88FD3E97A166458C4 /* LevelsView.swift in Sources */,
+				64949BAF5AA8D59F02A47001 /* OverviewView.swift in Sources */,
+				FA07660BF553F8A1AF737C6B /* RadialGauge.swift in Sources */,
+				76BF5978BBE5EA063B5161E1 /* TrendView.swift in Sources */,
+				CD224A45D290148197BBB7E8 /* VO2MaxApp.swift in Sources */,
+				E4071F3C50C284B987AE2D2F /* VO2MaxClassifier.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C40B8C438AD21B406BF5AA73 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 846DA1C2D3A29266B95883ED /* VO2 Max Watch App */;
+			targetProxy = 44808684B7D0E94B53A9146D /* PBXContainerItemProxy */;
+		};
+		FE871714AF6151E6E58CFFB0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CF74277869E69BCB0A20751E /* VO2 Max Complication */;
+			targetProxy = 3658B57DF9C3615F7C5AA065 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		01E49482CCA3EA64D45386BA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "VO2 Max Complication/VO2MaxComplication.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MP6E8CFUU7;
+				INFOPLIST_FILE = "VO2 Max Complication/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kornval.vo2max.watchkitapp.cfitwidget;
+				PRODUCT_NAME = "VO2 Max Complication";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		0BD6B0A22F354C2A946E036C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		195D107CA62C9DC94CD80E30 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "VO2 Max Watch App/VO2Max.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MP6E8CFUU7;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = "VO2 Max Watch App/Info.plist";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kornval.vo2max.watchkitapp;
+				PRODUCT_NAME = "VO2 Max";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		3EC8B05E4B8C25EA391BADB9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "VO2 Max iOS App/VO2MaxPhone.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MP6E8CFUU7;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = "VO2 Max iOS App/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kornval.vo2max;
+				PRODUCT_NAME = "VO2 Max";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6D9B3A9DBCAFD045518DF8C5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "VO2 Max Watch App/VO2Max.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MP6E8CFUU7;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = "VO2 Max Watch App/Info.plist";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kornval.vo2max.watchkitapp;
+				PRODUCT_NAME = "VO2 Max";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		86AC363381385E399305A97B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		9D582FA3DFE76977EE955681 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "VO2 Max iOS App/VO2MaxPhone.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MP6E8CFUU7;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = "VO2 Max iOS App/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kornval.vo2max;
+				PRODUCT_NAME = "VO2 Max";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E416B1D037F92BB077BD7580 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "VO2 Max Complication/VO2MaxComplication.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MP6E8CFUU7;
+				INFOPLIST_FILE = "VO2 Max Complication/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kornval.vo2max.watchkitapp.cfitwidget;
+				PRODUCT_NAME = "VO2 Max Complication";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4B91AE0889640C6375C483EF /* Build configuration list for PBXProject "VO2Max" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0BD6B0A22F354C2A946E036C /* Debug */,
+				86AC363381385E399305A97B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5E2C761E0FA035213D6B2CDE /* Build configuration list for PBXNativeTarget "VO2 Max Complication" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E416B1D037F92BB077BD7580 /* Debug */,
+				01E49482CCA3EA64D45386BA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E4CF9BF85F7F7B8FB6BDE9EA /* Build configuration list for PBXNativeTarget "VO2 Max" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9D582FA3DFE76977EE955681 /* Debug */,
+				3EC8B05E4B8C25EA391BADB9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F8146A1451A51BB2C531616C /* Build configuration list for PBXNativeTarget "VO2 Max Watch App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6D9B3A9DBCAFD045518DF8C5 /* Debug */,
+				195D107CA62C9DC94CD80E30 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5258708AEF30B3F51D961C38 /* Project object */;
+}

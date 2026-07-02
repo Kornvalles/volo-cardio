@@ -1,0 +1,137 @@
+name: VO2Max
+options:
+  bundleIdPrefix: com.kornval
+  deploymentTarget:
+    watchOS: "10.0"
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+targets:
+  VO2MaxPhoneApp:
+    name: "VO2 Max"
+    type: application
+    platform: iOS
+    sources:
+      - path: "VO2 Max iOS App"
+      - path: "VO2 Max Watch App/VO2MaxClassifier.swift"
+      - path: "VO2 Max Watch App/HealthKitManager.swift"
+      - path: "VO2 Max Watch App/GaugeStrip.swift"
+      - path: "VO2 Max Watch App/RadialGauge.swift"
+    dependencies:
+      - target: "VO2 Max Watch App"
+        embed: true
+    info:
+      path: "VO2 Max iOS App/Info.plist"
+      properties:
+        CFBundleDisplayName: "VO2 Max"
+        CFBundleName: "VO2 Max"
+        NSHealthShareUsageDescription: "VO2 Max reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges."
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    entitlements:
+      path: "VO2 Max iOS App/VO2MaxPhone.entitlements"
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kornval.vo2max
+        PRODUCT_NAME: "VO2 Max"
+        DEVELOPMENT_TEAM: MP6E8CFUU7
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: true
+
+  VO2MaxWatchApp:
+    name: "VO2 Max Watch App"
+    type: application
+    platform: watchOS
+    sources:
+      - path: "VO2 Max Watch App"
+    dependencies:
+      - target: "VO2 Max Complication"
+        embed: true
+    info:
+      path: "VO2 Max Watch App/Info.plist"
+      properties:
+        CFBundleDisplayName: "VO2 Max"
+        CFBundleName: "VO2 Max"
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.kornval.vo2max
+        WKRunsIndependentlyOfCompanionApp: true
+        NSHealthShareUsageDescription: "VO2 Max reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges."
+    entitlements:
+      path: "VO2 Max Watch App/VO2Max.entitlements"
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kornval.vo2max.watchkitapp
+        PRODUCT_NAME: "VO2 Max"
+        DEVELOPMENT_TEAM: MP6E8CFUU7
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: true
+        WATCHOS_DEPLOYMENT_TARGET: "10.0"
+
+  VO2MaxComplication:
+    name: "VO2 Max Complication"
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: "VO2 Max Complication"
+      - path: "VO2 Max Watch App/VO2MaxClassifier.swift"
+    info:
+      path: "VO2 Max Complication/Info.plist"
+      properties:
+        CFBundleDisplayName: "VO2 Max"
+        NSHealthShareUsageDescription: "Shows your latest VO2 max and cardio fitness level on your watch face."
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: "VO2 Max Complication/VO2MaxComplication.entitlements"
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kornval.vo2max.watchkitapp.cfitwidget
+        PRODUCT_NAME: "VO2 Max Complication"
+        DEVELOPMENT_TEAM: MP6E8CFUU7
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        WATCHOS_DEPLOYMENT_TARGET: "10.0"
+        SKIP_INSTALL: true
+
+schemes:
+  VO2 Max:
+    build:
+      targets:
+        "VO2 Max": all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  VO2 Max Watch App:
+    build:
+      targets:
+        "VO2 Max Watch App": all
+    run:
+      config: Debug
+    archive:
+      config: Release
+
