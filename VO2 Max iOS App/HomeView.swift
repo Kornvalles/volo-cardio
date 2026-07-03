@@ -1,0 +1,211 @@
+import SwiftUI
+
+/// "Home" — brand header with a profile button, the five-segment ring around
+/// the big score, the level pill and six-month trend, and navigation rows into
+/// Levels and Trends. The score, level, and ring all honor the custom-profile
+/// override from ProfileStore.
+struct HomeView: View {
+    @EnvironmentObject var health: HealthKitManager
+    @EnvironmentObject var profile: ProfileStore
+
+    var onProfile: () -> Void
+    var onLevels: () -> Void
+    var onTrends: () -> Void
+
+    private var sex: Biosex { profile.effectiveSex(healthSex: health.biologicalSex) }
+    private var age: Int { profile.effectiveAge(healthAge: health.age) }
+    private var level: FitnessLevel? {
+        health.latestVO2Max.map { VO2MaxClassifier.level(for: $0, sex: sex, age: age) }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                brandRow
+                    .padding(.bottom, 26)
+
+                kicker
+                    .padding(.bottom, 28)
+
+                if let value = health.latestVO2Max {
+                    LevelRing(value: value, sex: sex, age: age)
+                        .frame(width: 300, height: 300)
+                        .frame(maxWidth: .infinity)
+
+                    VStack(spacing: 14) {
+                        levelPill
+                        trendLine
+                    }
+                    .padding(.top, 32)
+                    .padding(.bottom, 30)
+                }
+
+                navRows
+
+                healthSource
+                    .padding(.top, 26)
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    // MARK: - Header
+
+    private var brandRow: some View {
+        HStack {
+            HStack(spacing: 10) {
+                VoloMark(size: 24)
+                Text("VOLO")
+                    .font(.system(size: 12, weight: .semibold))
+                    .tracking(12 * 0.32)
+                    .foregroundStyle(Theme.white(0.42))
+            }
+            Spacer()
+            Button(action: onProfile) {
+                PersonIcon(size: 20, color: Theme.label(0.7), lineWidth: 1.7)
+                    .frame(width: 38, height: 38)
+                    .background(Theme.white(0.06), in: Circle())
+                    .overlay(Circle().strokeBorder(Theme.white(0.12), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var kicker: some View {
+        VStack(spacing: 6) {
+            Text("CARDIO FITNESS")
+                .font(.system(size: 13, weight: .semibold))
+                .tracking(13 * 0.14)
+                .foregroundStyle(Theme.white(0.4))
+            Text(updatedText)
+                .font(.system(size: 15))
+                .foregroundStyle(Theme.label(0.55))
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var updatedText: String {
+        guard let date = health.latestSampleDate else { return "Synced from Apple Health" }
+        if Calendar.current.isDateInToday(date) { return "Updated today" }
+        if Calendar.current.isDateInYesterday(date) { return "Updated yesterday" }
+        return "Updated \(date.formatted(.relative(presentation: .named)))"
+    }
+
+    // MARK: - Level + trend
+
+    private var levelPill: some View {
+        HStack(spacing: 8) {
+            Circle()
+                .fill(Theme.accent)
+                .frame(width: 7, height: 7)
+            Text(level?.name ?? "")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+        }
+        .padding(.vertical, 9)
+        .padding(.horizontal, 16)
+        .background(Theme.accent.opacity(0.14), in: Capsule())
+    }
+
+    @ViewBuilder
+    private var trendLine: some View {
+        if let delta = sixMonthDelta {
+            HStack(spacing: 7) {
+                Image(systemName: delta >= 0 ? "arrow.up" : "arrow.down")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                Text("\(delta >= 0 ? "Up" : "Down") \(abs(delta), format: .number.precision(.fractionLength(1))) over 6 months")
+                    .font(.system(size: 15))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.label(0.6))
+            }
+        }
+    }
+
+    /// Change over the trailing six months, or nil when there isn't enough history.
+    private var sixMonthDelta: Double? {
+        let cutoff = Calendar.current.date(byAdding: .month, value: -6, to: Date()) ?? Date()
+        let window = health.history.filter { $0.date >= cutoff }
+        guard let first = window.first, let last = window.last, window.count >= 2 else { return nil }
+        return last.value - first.value
+    }
+
+    private var trendSubtitle: String {
+        guard let delta = sixMonthDelta else { return "Your VO₂ Max over time" }
+        return "\(delta >= 0 ? "Up" : "Down") \(String(format: "%.1f", abs(delta))) over 6 months"
+    }
+
+    // MARK: - Navigation rows
+
+    private var navRows: some View {
+        VStack(spacing: 10) {
+            navRow(
+                title: "Your fitness level",
+                subtitle: level.map { "Where \($0.name) sits on the scale" } ?? "See where you sit on the scale",
+                action: onLevels
+            ) {
+                LevelsIcon(size: 20, color: Theme.accent)
+            }
+            navRow(
+                title: "History & trend",
+                subtitle: trendSubtitle,
+                action: onTrends
+            ) {
+                TrendsIcon(size: 20, color: Theme.accent)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func navRow<Icon: View>(
+        title: String,
+        subtitle: String,
+        action: @escaping () -> Void,
+        @ViewBuilder icon: () -> Icon
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                icon()
+                    .frame(width: 38, height: 38)
+                    .background(Theme.accent.opacity(0.15),
+                                in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.white)
+                    Text(subtitle)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.label(0.5))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.label(0.35))
+            }
+            .padding(.vertical, 16)
+            .padding(.horizontal, 18)
+            .frame(maxWidth: .infinity)
+            .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(Theme.white(0.06), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Footer
+
+    private var healthSource: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "heart.fill")
+                .font(.system(size: 12))
+            Text("Synced from Apple Health")
+                .font(.system(size: 13))
+        }
+        .foregroundStyle(Theme.label(0.32))
+        .frame(maxWidth: .infinity)
+    }
+}

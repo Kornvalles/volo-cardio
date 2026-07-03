@@ -1,68 +1,83 @@
 import SwiftUI
 
-/// "iPhone · Category" — headline with the user's level, a five-row scale with
-/// the active band highlighted, and the ACSM source note.
+/// "Levels" — headline with the user's level, a five-row scale with the active
+/// band highlighted, and a note on where the ranges come from. When reached via
+/// the Home navigation row it shows a "Home" back pill. Demographics honor the
+/// custom-profile override.
 struct CategoryView: View {
     @EnvironmentObject var health: HealthKitManager
+    @EnvironmentObject var profile: ProfileStore
+
+    var showBack: Bool = false
+    var onBack: () -> Void = {}
 
     private var value: Double { health.latestVO2Max ?? 0 }
+    private var sex: Biosex { profile.effectiveSex(healthSex: health.biologicalSex) }
+    private var age: Int { profile.effectiveAge(healthAge: health.age) }
 
     private var level: FitnessLevel {
-        VO2MaxClassifier.level(for: value, sex: health.biologicalSex, age: health.age)
+        VO2MaxClassifier.level(for: value, sex: sex, age: age)
     }
 
     private var bands: [FitnessBandDisplay] {
-        VO2MaxClassifier.bands(for: health.biologicalSex, age: health.age)
+        VO2MaxClassifier.bands(for: sex, age: age)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Your fitness level is")
-                .font(.system(size: 15))
-                .foregroundStyle(Theme.label(0.6))
-                .padding(.bottom, 4)
-
-            Text(level.name)
-                .font(.system(size: 40, weight: .bold))
-                .tracking(40 * -0.02)
-                .foregroundStyle(.white)
-                .padding(.bottom, 6)
-
-            description
-                .padding(.bottom, 40)
-
-            VStack(spacing: 14) {
-                ForEach(bands) { band in
-                    scaleRow(band)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if showBack {
+                    BackToHomeButton(action: onBack)
+                        .padding(.bottom, 18)
                 }
+
+                Text("Your fitness level is")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.label(0.55))
+                    .padding(.bottom, 4)
+
+                Text(level.name)
+                    .font(.system(size: 38, weight: .bold))
+                    .tracking(38 * -0.02)
+                    .foregroundStyle(.white)
+                    .padding(.bottom, 6)
+
+                description
+                    .padding(.bottom, 32)
+
+                VStack(spacing: 12) {
+                    ForEach(bands) { band in
+                        scaleRow(band)
+                    }
+                }
+
+                Text("Ranges use Apple's age- and sex-adjusted Cardio Fitness thresholds. Change your profile from the Profile tab.")
+                    .font(.system(size: 13))
+                    .lineSpacing(13 * 0.5)
+                    .foregroundStyle(Theme.label(0.38))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 26)
             }
-
-            Spacer(minLength: 0)
-
-            Text("Ranges follow the American College of Sports Medicine reference tables.")
-                .font(.system(size: 13))
-                .lineSpacing(13 * 0.5)
-                .foregroundStyle(Theme.label(0.4))
+            .padding(.horizontal, 22)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
         }
-        .padding(.horizontal, 28)
-        .padding(.top, 40)
-        .padding(.bottom, 40)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.black)
+        .scrollIndicators(.hidden)
     }
 
     private var description: some View {
-        let sexWord = health.biologicalSex == .male ? "men" : "women"
-        let ageBand = VO2MaxClassifier.ageBandLabel(for: health.biologicalSex, age: health.age)
-        var text = Text("For \(sexWord) aged \(ageBand), a VO₂ Max of ")
+        let sexWord = sex == .male ? "men" : "women"
+        let ageBand = VO2MaxClassifier.ageBandLabel(for: sex, age: age)
+        var text = Text("For \(sexWord) in the \(ageBand) age band, a VO₂ Max of ")
         text = text + Text(value, format: .number.precision(.fractionLength(1)))
             .foregroundStyle(.white)
             .fontWeight(.semibold)
-        text = text + Text(" sits \(level.standing).")
+        text = text + Text(" reads as \(level.name.lowercased()).")
         return text
-            .font(.system(size: 16))
-            .lineSpacing(16 * 0.5)
+            .font(.system(size: 15))
+            .lineSpacing(15 * 0.5)
             .foregroundStyle(Theme.label(0.55))
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
@@ -81,7 +96,7 @@ struct CategoryView: View {
                         .font(.system(size: 16, weight: .semibold))
                     Spacer()
                     Text("You · \(value, format: .number.precision(.fractionLength(1)))")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                         .monospacedDigit()
                 }
                 .foregroundStyle(Theme.accent)
@@ -106,6 +121,5 @@ struct CategoryView: View {
                 .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 12))
             }
         }
-        .opacity(isActive ? 1 : 0.5)
     }
 }

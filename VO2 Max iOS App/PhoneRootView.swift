@@ -1,37 +1,122 @@
 import SwiftUI
 
-/// Root of the iPhone app: the three design screens (Today, Category, History)
-/// as swipeable pages on pure black.
+/// Root of the iPhone app: the four design screens (Home, Levels, Trends,
+/// Profile) behind a floating glass tab bar. Home can also push into Levels or
+/// Trends with a back pill; the tab bar always clears that pushed state.
 struct PhoneRootView: View {
     @EnvironmentObject var health: HealthKitManager
+    @EnvironmentObject var profile: ProfileStore
 
-    @State private var page = initialPage
+    @State private var tab: AppTab = Self.initialTab
+    @State private var fromHome = false
 
-    /// Debug aid: launch with "-screen 1|2" to open on Category/History.
-    private static var initialPage: Int {
+    /// Debug aid: launch with "-screen 1|2|3" to open on Levels/Trends/Profile.
+    private static var initialTab: AppTab {
         #if DEBUG
-        return UserDefaults.standard.integer(forKey: "screen")
+        switch UserDefaults.standard.integer(forKey: "screen") {
+        case 1: return .levels
+        case 2: return .trends
+        case 3: return .profile
+        default: return .home
+        }
         #else
-        return 0
+        return .home
         #endif
     }
 
     var body: some View {
-        Group {
+        ZStack {
+            Color.black.ignoresSafeArea()
             if health.latestVO2Max != nil {
-                TabView(selection: $page) {
-                    TodayView().tag(0)
-                    CategoryView().tag(1)
-                    HistoryView().tag(2)
-                }
-                .tabViewStyle(.page(indexDisplayMode: .automatic))
-                .indexViewStyle(.page(backgroundDisplayMode: .never))
+                tabbed
             } else {
-                TodayView()
+                HealthGateView()
             }
         }
-        .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
+    }
+
+    private var tabbed: some View {
+        ZStack {
+            content
+                .id(tab)
+                .transition(.asymmetric(
+                    insertion: .offset(x: 30).combined(with: .opacity),
+                    removal: .opacity))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            GlassTabBar(tab: tab, showLabels: true, select: select)
+                .padding(.bottom, 6)
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch tab {
+        case .home:
+            HomeView(onProfile: { select(.profile) },
+                     onLevels: { push(.levels) },
+                     onTrends: { push(.trends) })
+        case .levels:
+            CategoryView(showBack: fromHome, onBack: { goHome() })
+        case .trends:
+            HistoryView(showBack: fromHome, onBack: { goHome() })
+        case .profile:
+            ProfileView()
+        }
+    }
+
+    /// Tab-bar taps: switch instantly and clear any pushed-from-Home state.
+    private func select(_ destination: AppTab) {
+        fromHome = false
+        tab = destination
+    }
+
+    /// Home navigation rows: push into a screen with a back pill and slide-in.
+    private func push(_ destination: AppTab) {
+        withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.34)) {
+            fromHome = true
+            tab = destination
+        }
+    }
+
+    private func goHome() {
+        fromHome = false
+        tab = .home
+    }
+}
+
+/// Shown before the first reading loads: a spinner, an empty-state prompt, or an
+/// authorization error.
+private struct HealthGateView: View {
+    @EnvironmentObject var health: HealthKitManager
+
+    var body: some View {
+        VStack(spacing: 12) {
+            if let error = health.authorizationError {
+                Text(error)
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.label(0.6))
+                    .multilineTextAlignment(.center)
+            } else if health.authorizationRequested {
+                Text("No reading yet")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.white)
+                Text("Take an outdoor walk, run, or hike with your Apple Watch to generate a Cardio Fitness estimate.")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.label(0.55))
+                    .multilineTextAlignment(.center)
+            } else {
+                ProgressView()
+                    .tint(Theme.label(0.6))
+                Text("Reading Health data…")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.label(0.6))
+            }
+        }
+        .padding(.horizontal, 32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
