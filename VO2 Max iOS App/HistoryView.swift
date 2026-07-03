@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// "iPhone · History" — title, 6M/1Y/All segmented control, big current value
-/// with the range delta, the smoothed area chart, and Average/Peak stat cards.
+/// "Trends" — title, 6M/1Y/All segmented control, big current value with the
+/// range delta, the smoothed area chart, and Average/Peak stat cards. When
+/// reached via the Home navigation row it shows a "Home" back pill.
 struct HistoryView: View {
     @EnvironmentObject var health: HealthKitManager
 
@@ -22,6 +23,9 @@ struct HistoryView: View {
 
     @State private var range: HistoryRange = .sixMonths
 
+    var showBack: Bool = false
+    var onBack: () -> Void = {}
+
     private var points: [VO2MaxPoint] {
         guard let months = range.months else { return health.history }
         let cutoff = Calendar.current.date(byAdding: .month, value: -months, to: Date()) ?? Date()
@@ -29,49 +33,50 @@ struct HistoryView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("History")
-                .font(.system(size: 28, weight: .bold))
-                .tracking(28 * -0.02)
-                .foregroundStyle(.white)
-                .padding(.horizontal, 4)
-                .padding(.bottom, 4)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if showBack {
+                    BackToHomeButton(action: onBack)
+                        .padding(.bottom, 18)
+                }
 
-            Text("Your VO₂ Max over time")
-                .font(.system(size: 15))
-                .foregroundStyle(Theme.label(0.55))
-                .padding(.horizontal, 4)
-                .padding(.bottom, 22)
+                Text("History")
+                    .font(.system(size: 28, weight: .bold))
+                    .tracking(28 * -0.02)
+                    .foregroundStyle(.white)
+                    .padding(.bottom, 4)
 
-            segmentedControl
-                .padding(.bottom, 26)
-
-            if points.count >= 2 {
-                currentReadout
-                    .padding(.horizontal, 4)
-                    .padding(.bottom, 18)
-
-                chart
-                    .padding(.horizontal, 2)
-
-                statCards
-                    .padding(.top, 30)
-            } else {
-                Text("Not enough history yet — VO₂ Max readings appear after outdoor workouts tracked with Apple Watch.")
+                Text("Your VO₂ Max over time")
                     .font(.system(size: 15))
-                    .lineSpacing(15 * 0.5)
                     .foregroundStyle(Theme.label(0.55))
-                    .padding(.horizontal, 4)
-                    .padding(.top, 8)
-            }
+                    .padding(.bottom, 22)
 
-            Spacer(minLength: 0)
+                segmentedControl
+                    .padding(.bottom, 26)
+
+                if points.count >= 2 {
+                    currentReadout
+                        .padding(.bottom, 18)
+
+                    chart
+
+                    statCards
+                        .padding(.top, 30)
+                } else {
+                    Text("Not enough history yet — VO₂ Max readings appear after outdoor workouts tracked with Apple Watch.")
+                        .font(.system(size: 15))
+                        .lineSpacing(15 * 0.5)
+                        .foregroundStyle(Theme.label(0.55))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
+                }
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 40)
-        .padding(.bottom, 40)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.black)
+        .scrollIndicators(.hidden)
     }
 
     // MARK: - Segmented control

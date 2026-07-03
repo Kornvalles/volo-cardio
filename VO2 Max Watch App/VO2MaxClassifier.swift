@@ -47,18 +47,6 @@ enum FitnessLevel: Int, CaseIterable, Identifiable, Comparable {
         case .high: return "High"
         }
     }
-
-    /// Where the level sits in the population, for the category description
-    /// ("… sits in the top third.").
-    var standing: String {
-        switch self {
-        case .low: return "in the lowest band"
-        case .belowAverage: return "in the lower half"
-        case .average: return "around the middle"
-        case .aboveAverage: return "in the top third"
-        case .high: return "in the top band"
-        }
-    }
 }
 
 /// The four boundaries (mL/kg/min) splitting an age/sex group into five levels.
