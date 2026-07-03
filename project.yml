@@ -22,9 +22,9 @@ targets:
     info:
       path: "VO2 Max iOS App/Info.plist"
       properties:
-        CFBundleDisplayName: "Volo"
-        CFBundleName: "Volo"
-        NSHealthShareUsageDescription: "Volo reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges."
+        CFBundleDisplayName: "Volo Cardio"
+        CFBundleName: "Volo Cardio"
+        NSHealthShareUsageDescription: "Volo Cardio reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges."
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations:
@@ -61,12 +61,12 @@ targets:
     info:
       path: "VO2 Max Watch App/Info.plist"
       properties:
-        CFBundleDisplayName: "Volo"
-        CFBundleName: "Volo"
+        CFBundleDisplayName: "Volo Cardio"
+        CFBundleName: "Volo Cardio"
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.kornval.volo
         WKRunsIndependentlyOfCompanionApp: true
-        NSHealthShareUsageDescription: "Volo reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges."
+        NSHealthShareUsageDescription: "Volo Cardio reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges."
     entitlements:
       path: "VO2 Max Watch App/VO2Max.entitlements"
       properties:
@@ -97,7 +97,7 @@ targets:
     info:
       path: "VO2 Max Complication/Info.plist"
       properties:
-        CFBundleDisplayName: "VO2 Max"
+        CFBundleDisplayName: "Volo Cardio"
         NSHealthShareUsageDescription: "Shows your latest VO2 max and cardio fitness level on your watch face."
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

@@ -1,4 +1,4 @@
-# Volo — VO2 Max
+# Volo Cardio — VO2 Max
 
 A quietly premium cardio-fitness companion for iPhone and Apple Watch. Your
 VO2 Max, pulled straight from Apple Health — nothing more than the number and
