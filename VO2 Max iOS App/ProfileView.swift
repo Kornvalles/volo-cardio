@@ -6,6 +6,7 @@ import SwiftUI
 struct ProfileView: View {
     @EnvironmentObject var health: HealthKitManager
     @EnvironmentObject var profile: ProfileStore
+    @Environment(\.openURL) private var openURL
 
     private var effSex: Biosex { profile.effectiveSex(healthSex: health.biologicalSex) }
     private var effAge: Int { profile.effectiveAge(healthAge: health.age) }
@@ -26,6 +27,8 @@ struct ProfileView: View {
 
                 sectionLabel("Read from Apple Health")
                 healthCard
+                    .padding(.bottom, 8)
+                healthAppLink
                     .padding(.bottom, 8)
                 footnote("Volo reads these values only — it never writes to Health, and nothing leaves your device.")
                     .padding(.bottom, 26)
@@ -194,6 +197,32 @@ struct ProfileView: View {
             hairline(Theme.white(0.07))
             healthRow("Biological sex", health.biologicalSex == .male ? "Male" : "Female")
         }
+        .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .strokeBorder(Theme.white(0.06), lineWidth: 1))
+    }
+
+    private var healthAppLink: some View {
+        Button {
+            openURL(URL(string: "x-apple-health://")!)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.accent)
+                Text("Open in Apple Health")
+                    .font(.system(size: 16))
+                    .foregroundStyle(.white)
+                Spacer()
+                Image(systemName: "arrow.up.forward")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.label(0.4))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 15)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
         .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
             .strokeBorder(Theme.white(0.06), lineWidth: 1))
