@@ -1,0 +1,246 @@
+import SwiftUI
+
+/// "iPhone · History" — title, 6M/1Y/All segmented control, big current value
+/// with the range delta, the smoothed area chart, and Average/Peak stat cards.
+struct HistoryView: View {
+    @EnvironmentObject var health: HealthKitManager
+
+    enum HistoryRange: String, CaseIterable, Identifiable {
+        case sixMonths = "6M"
+        case oneYear = "1Y"
+        case all = "All"
+        var id: String { rawValue }
+
+        var months: Int? {
+            switch self {
+            case .sixMonths: return 6
+            case .oneYear: return 12
+            case .all: return nil
+            }
+        }
+    }
+
+    @State private var range: HistoryRange = .sixMonths
+
+    private var points: [VO2MaxPoint] {
+        guard let months = range.months else { return health.history }
+        let cutoff = Calendar.current.date(byAdding: .month, value: -months, to: Date()) ?? Date()
+        return health.history.filter { $0.date >= cutoff }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("History")
+                .font(.system(size: 28, weight: .bold))
+                .tracking(28 * -0.02)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 4)
+                .padding(.bottom, 4)
+
+            Text("Your VO₂ Max over time")
+                .font(.system(size: 15))
+                .foregroundStyle(Theme.label(0.55))
+                .padding(.horizontal, 4)
+                .padding(.bottom, 22)
+
+            segmentedControl
+                .padding(.bottom, 26)
+
+            if points.count >= 2 {
+                currentReadout
+                    .padding(.horizontal, 4)
+                    .padding(.bottom, 18)
+
+                chart
+                    .padding(.horizontal, 2)
+
+                statCards
+                    .padding(.top, 30)
+            } else {
+                Text("Not enough history yet — VO₂ Max readings appear after outdoor workouts tracked with Apple Watch.")
+                    .font(.system(size: 15))
+                    .lineSpacing(15 * 0.5)
+                    .foregroundStyle(Theme.label(0.55))
+                    .padding(.horizontal, 4)
+                    .padding(.top, 8)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 40)
+        .padding(.bottom, 40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Color.black)
+    }
+
+    // MARK: - Segmented control
+
+    private var segmentedControl: some View {
+        GeometryReader { geo in
+            let thumbWidth = (geo.size.width - 6) / CGFloat(HistoryRange.allCases.count)
+            let index = CGFloat(HistoryRange.allCases.firstIndex(of: range) ?? 0)
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Theme.white(0.14))
+                    .frame(width: thumbWidth)
+                    .offset(x: 3 + index * thumbWidth)
+
+                HStack(spacing: 0) {
+                    ForEach(HistoryRange.allCases) { item in
+                        Button {
+                            withAnimation(.timingCurve(0.32, 0.72, 0, 1, duration: 0.28)) {
+                                range = item
+                            }
+                        } label: {
+                            Text(item.rawValue)
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 8)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding(.vertical, 3)
+        }
+        .frame(height: 14 + 16 + 6 + 6) // label + padding + track inset
+        .background(Theme.white(0.06), in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    // MARK: - Current value + delta
+
+    private var currentReadout: some View {
+        let last = points.last?.value ?? 0
+        let delta = last - (points.first?.value ?? last)
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(last, format: .number.precision(.fractionLength(1)))
+                    .font(.system(size: 46, weight: .semibold))
+                    .tracking(46 * -0.02)
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+                Text("ml/kg·min")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.label(0.5))
+            }
+            HStack(spacing: 6) {
+                Image(systemName: delta >= 0 ? "arrow.up" : "arrow.down")
+                    .font(.system(size: 11, weight: .semibold))
+                Text("\(delta >= 0 ? "+" : "−")\(abs(delta), format: .number.precision(.fractionLength(1)))")
+                    .font(.system(size: 14, weight: .semibold))
+                    .monospacedDigit()
+                Text("this range")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Theme.label(0.45))
+            }
+            .foregroundStyle(Theme.accent)
+        }
+    }
+
+    // MARK: - Chart
+
+    private var chart: some View {
+        VStack(spacing: 10) {
+            GeometryReader { geo in
+                let w = geo.size.width
+                let h = geo.size.height
+                let baseline = h * (118.0 / 152.0)
+                let top = h * (16.0 / 152.0)
+                let pad = w * (6.0 / 328.0)
+                let pts = chartPoints(width: w, top: top, bottom: baseline, pad: pad)
+
+                ZStack {
+                    Path { p in
+                        p.move(to: CGPoint(x: 0, y: baseline))
+                        p.addLine(to: CGPoint(x: w, y: baseline))
+                    }
+                    .stroke(Theme.white(0.08), lineWidth: 1)
+
+                    ChartPath.area(through: pts, baseline: baseline)
+                        .fill(LinearGradient(colors: [Theme.accent.opacity(0.28), Theme.accent.opacity(0)],
+                                             startPoint: .top, endPoint: .bottom))
+
+                    ChartPath.line(through: pts)
+                        .stroke(Theme.accent,
+                                style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+
+                    if let last = pts.last {
+                        Circle()
+                            .fill(Theme.accent)
+                            .frame(width: 10, height: 10)
+                            .overlay(Circle().stroke(.black, lineWidth: 2.5))
+                            .position(last)
+                    }
+                }
+            }
+            .aspectRatio(328.0 / 152.0, contentMode: .fit)
+
+            HStack {
+                ForEach(Array(axisLabels.enumerated()), id: \.offset) { item in
+                    if item.offset > 0 { Spacer() }
+                    Text(item.element)
+                        .font(.system(size: 12))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.label(0.4))
+                }
+            }
+            .padding(.horizontal, 2)
+        }
+    }
+
+    private func chartPoints(width: CGFloat, top: CGFloat, bottom: CGFloat, pad: CGFloat) -> [CGPoint] {
+        let values = points.map(\.value)
+        guard values.count >= 2 else { return [] }
+        let minV = (values.min() ?? 0) - 0.7
+        let maxV = (values.max() ?? 1) + 0.7
+        let n = values.count
+        return values.enumerated().map { i, v in
+            let x = pad + CGFloat(i) * (width - 2 * pad) / CGFloat(n - 1)
+            let y = top + CGFloat(1 - (v - minV) / (maxV - minV)) * (bottom - top)
+            return CGPoint(x: x, y: y)
+        }
+    }
+
+    private var axisLabels: [String] {
+        guard let first = points.first?.date, let last = points.last?.date, points.count >= 2 else { return [] }
+        let formatter = DateFormatter()
+        formatter.dateFormat = range == .all ? "''yy" : "MMM"
+        let count = 6
+        return (0..<count).map { i in
+            let t = first.timeIntervalSince1970
+                + (last.timeIntervalSince1970 - first.timeIntervalSince1970) * Double(i) / Double(count - 1)
+            return formatter.string(from: Date(timeIntervalSince1970: t))
+        }
+    }
+
+    // MARK: - Stats
+
+    private var statCards: some View {
+        let values = points.map(\.value)
+        let avg = values.reduce(0, +) / Double(max(values.count, 1))
+        let peak = values.max() ?? 0
+        return HStack(spacing: 10) {
+            statCard(title: "AVERAGE", value: avg)
+            statCard(title: "PEAK", value: peak)
+        }
+    }
+
+    private func statCard(title: String, value: Double) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.system(size: 12))
+                .tracking(12 * 0.06)
+                .foregroundStyle(Theme.label(0.45))
+            Text(value, format: .number.precision(.fractionLength(1)))
+                .font(.system(size: 22, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 14)
+        .padding(.horizontal, 16)
+        .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 16))
+    }
+}

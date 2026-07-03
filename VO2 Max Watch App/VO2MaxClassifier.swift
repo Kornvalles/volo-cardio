@@ -1,87 +1,110 @@
 import Foundation
-import SwiftUI
 
 enum Biosex {
     case male, female
 }
 
-enum FitnessLevel: String, CaseIterable, Identifiable {
-    case low = "Low"
-    case belowAverage = "Below Average"
-    case aboveAverage = "Above Average"
-    case high = "High"
+/// The five fitness levels shown throughout the app, from the design's
+/// five-segment ring and five-row category scale.
+enum FitnessLevel: Int, CaseIterable, Identifiable, Comparable {
+    case low, belowAverage, average, aboveAverage, high
 
-    var id: String { rawValue }
+    var id: Int { rawValue }
 
-    var color: Color {
+    static func < (lhs: FitnessLevel, rhs: FitnessLevel) -> Bool {
+        lhs.rawValue < rhs.rawValue
+    }
+
+    /// Full name — category screen rows and headline ("Above Average").
+    var name: String {
         switch self {
-        case .low: return .red
-        case .belowAverage: return .orange
-        case .aboveAverage: return .green
-        case .high: return Color(red: 0.25, green: 0.55, blue: 1.0)
+        case .low: return "Low"
+        case .belowAverage: return "Below Average"
+        case .average: return "Average"
+        case .aboveAverage: return "Above Average"
+        case .high: return "High"
+        }
+    }
+
+    /// Short name — labels around the ring ("Above").
+    var ringLabel: String {
+        switch self {
+        case .low: return "Low"
+        case .belowAverage: return "Below"
+        case .average: return "Average"
+        case .aboveAverage: return "Above"
+        case .high: return "High"
+        }
+    }
+
+    /// Compact name — watch pill and complications ("Above Avg").
+    var compactName: String {
+        switch self {
+        case .low: return "Low"
+        case .belowAverage: return "Below Avg"
+        case .average: return "Average"
+        case .aboveAverage: return "Above Avg"
+        case .high: return "High"
+        }
+    }
+
+    /// Where the level sits in the population, for the category description
+    /// ("… sits in the top third.").
+    var standing: String {
+        switch self {
+        case .low: return "in the lowest band"
+        case .belowAverage: return "in the lower half"
+        case .average: return "around the middle"
+        case .aboveAverage: return "in the top third"
+        case .high: return "in the top band"
         }
     }
 }
 
-/// Age-band boundaries (mL/kg/min) for a single sex.
-struct AgeBandThresholds {
+/// The four boundaries (mL/kg/min) splitting an age/sex group into five levels.
+struct LevelThresholds {
     let ageRange: ClosedRange<Int>
-    /// Values below this are "Low".
-    let lowUpper: Double
-    /// Values from `lowUpper` up to (not including) this are "Below Average".
-    let belowAverageUpper: Double
-    /// Values from `belowAverageUpper` up to and including this are "Above Average"; above it is "High".
-    let aboveAverageUpper: Double
+    /// Ascending: low/belowAverage, belowAverage/average, average/aboveAverage, aboveAverage/high.
+    let bounds: [Double]
 }
 
 struct FitnessBandDisplay: Identifiable {
-    let id = UUID()
     let level: FitnessLevel
+    /// Range label formatted like the design: "< 35", "35–41", "> 53".
     let rangeLabel: String
-    let lowerBound: Double
+    let lowerBound: Double?
     let upperBound: Double?
+
+    var id: Int { level.rawValue }
 }
 
-/// Classifies a VO2 Max reading into a fitness level and compares it against published research.
+/// Classifies a VO2 Max reading into one of five fitness levels
+/// (Low / Below Average / Average / Above Average / High).
 ///
-/// Level thresholds mirror the four-tier Cardio Fitness system Apple shows in the Health app
-/// (Low / Below Average / Above Average / High), sourced from Apple's "Track your cardio fitness
-/// levels" support article (support.apple.com/108790) and Apple's 2021 whitepaper "Using Apple
-/// Watch to Estimate Cardio Fitness with VO2max," both of which are age- and sex-stratified.
-///
-/// The population median used for comparison comes from the FRIEND Registry (Kaminsky et al.,
-/// "Reference Standards for Cardiorespiratory Fitness Measured With Cardiopulmonary Exercise
-/// Testing," Mayo Clinic Proceedings, 2015), a peer-reviewed dataset of ~5,000 directly measured
-/// treadmill VO2max tests across US adults.
+/// Boundaries approximate the quintile (20th/40th/60th/80th percentile)
+/// cardiorespiratory-fitness reference standards used by the American College
+/// of Sports Medicine, which draw on the FRIEND Registry (Kaminsky et al.,
+/// Mayo Clinic Proceedings, 2015). Tables cover ages 20–69; outside that range
+/// the nearest band is used.
 enum VO2MaxClassifier {
 
-    static let maleThresholds: [AgeBandThresholds] = [
-        AgeBandThresholds(ageRange: 20...29, lowUpper: 34, belowAverageUpper: 41, aboveAverageUpper: 52),
-        AgeBandThresholds(ageRange: 30...39, lowUpper: 33, belowAverageUpper: 39, aboveAverageUpper: 52),
-        AgeBandThresholds(ageRange: 40...49, lowUpper: 32, belowAverageUpper: 38, aboveAverageUpper: 50),
-        AgeBandThresholds(ageRange: 50...59, lowUpper: 28, belowAverageUpper: 35, aboveAverageUpper: 47),
-        AgeBandThresholds(ageRange: 60...200, lowUpper: 24, belowAverageUpper: 30, aboveAverageUpper: 42),
+    static let maleThresholds: [LevelThresholds] = [
+        LevelThresholds(ageRange: 20...29, bounds: [40, 46, 52, 60]),
+        LevelThresholds(ageRange: 30...39, bounds: [35, 41, 46, 53]),
+        LevelThresholds(ageRange: 40...49, bounds: [31, 37, 41, 47]),
+        LevelThresholds(ageRange: 50...59, bounds: [27, 31, 35, 41]),
+        LevelThresholds(ageRange: 60...200, bounds: [23, 27, 30, 35]),
     ]
 
-    static let femaleThresholds: [AgeBandThresholds] = [
-        AgeBandThresholds(ageRange: 20...29, lowUpper: 27, belowAverageUpper: 33, aboveAverageUpper: 42),
-        AgeBandThresholds(ageRange: 30...39, lowUpper: 26, belowAverageUpper: 32, aboveAverageUpper: 41),
-        AgeBandThresholds(ageRange: 40...49, lowUpper: 24, belowAverageUpper: 30, aboveAverageUpper: 40),
-        AgeBandThresholds(ageRange: 50...59, lowUpper: 21, belowAverageUpper: 26, aboveAverageUpper: 36),
-        AgeBandThresholds(ageRange: 60...200, lowUpper: 18, belowAverageUpper: 23, aboveAverageUpper: 32),
+    static let femaleThresholds: [LevelThresholds] = [
+        LevelThresholds(ageRange: 20...29, bounds: [31, 36, 41, 47]),
+        LevelThresholds(ageRange: 30...39, bounds: [25, 29, 33, 38]),
+        LevelThresholds(ageRange: 40...49, bounds: [22, 26, 29, 33]),
+        LevelThresholds(ageRange: 50...59, bounds: [19, 23, 25, 29]),
+        LevelThresholds(ageRange: 60...200, bounds: [17, 19, 22, 25]),
     ]
 
-    /// FRIEND Registry 50th-percentile VO2max (mL/kg/min) by age decade and sex.
-    static let friendMedianMale: [(ClosedRange<Int>, Double)] = [
-        (20...29, 48.0), (30...39, 42.4), (40...49, 37.8),
-        (50...59, 32.6), (60...69, 28.2), (70...200, 24.4),
-    ]
-    static let friendMedianFemale: [(ClosedRange<Int>, Double)] = [
-        (20...29, 37.6), (30...39, 30.2), (40...49, 26.7),
-        (50...59, 23.4), (60...69, 20.0), (70...200, 18.3),
-    ]
-
-    static func thresholds(for sex: Biosex, age: Int) -> AgeBandThresholds {
+    static func thresholds(for sex: Biosex, age: Int) -> LevelThresholds {
         let table = sex == .male ? maleThresholds : femaleThresholds
         if let match = table.first(where: { $0.ageRange.contains(age) }) {
             return match
@@ -90,28 +113,52 @@ enum VO2MaxClassifier {
     }
 
     static func level(for value: Double, sex: Biosex, age: Int) -> FitnessLevel {
-        let t = thresholds(for: sex, age: age)
-        if value < t.lowUpper { return .low }
-        if value < t.belowAverageUpper { return .belowAverage }
-        if value <= t.aboveAverageUpper { return .aboveAverage }
+        let b = thresholds(for: sex, age: age).bounds
+        if value < b[0] { return .low }
+        if value < b[1] { return .belowAverage }
+        if value < b[2] { return .average }
+        if value <= b[3] { return .aboveAverage }
         return .high
     }
 
-    static func researchMedian(for sex: Biosex, age: Int) -> Double {
-        let table = sex == .male ? friendMedianMale : friendMedianFemale
-        if let match = table.first(where: { $0.0.contains(age) }) {
-            return match.1
-        }
-        return age < table[0].0.lowerBound ? table[0].1 : table[table.count - 1].1
+    static func bands(for sex: Biosex, age: Int) -> [FitnessBandDisplay] {
+        let b = thresholds(for: sex, age: age).bounds
+        func i(_ v: Double) -> String { String(Int(v)) }
+        return [
+            FitnessBandDisplay(level: .low, rangeLabel: "< \(i(b[0]))", lowerBound: nil, upperBound: b[0]),
+            FitnessBandDisplay(level: .belowAverage, rangeLabel: "\(i(b[0]))–\(i(b[1]))", lowerBound: b[0], upperBound: b[1]),
+            FitnessBandDisplay(level: .average, rangeLabel: "\(i(b[1]))–\(i(b[2]))", lowerBound: b[1], upperBound: b[2]),
+            FitnessBandDisplay(level: .aboveAverage, rangeLabel: "\(i(b[2]))–\(i(b[3]))", lowerBound: b[2], upperBound: b[3]),
+            FitnessBandDisplay(level: .high, rangeLabel: "> \(i(b[3]))", lowerBound: b[3], upperBound: nil),
+        ]
     }
 
-    static func bands(for sex: Biosex, age: Int) -> [FitnessBandDisplay] {
-        let t = thresholds(for: sex, age: age)
-        return [
-            FitnessBandDisplay(level: .low, rangeLabel: "< \(Int(t.lowUpper))", lowerBound: 0, upperBound: t.lowUpper),
-            FitnessBandDisplay(level: .belowAverage, rangeLabel: "\(Int(t.lowUpper))–\(Int(t.belowAverageUpper) - 1)", lowerBound: t.lowUpper, upperBound: t.belowAverageUpper),
-            FitnessBandDisplay(level: .aboveAverage, rangeLabel: "\(Int(t.belowAverageUpper))–\(Int(t.aboveAverageUpper))", lowerBound: t.belowAverageUpper, upperBound: t.aboveAverageUpper),
-            FitnessBandDisplay(level: .high, rangeLabel: "> \(Int(t.aboveAverageUpper))", lowerBound: t.aboveAverageUpper, upperBound: nil),
-        ]
+    /// The label for the user's age band, e.g. "30–39" or "60+".
+    static func ageBandLabel(for sex: Biosex, age: Int) -> String {
+        let range = thresholds(for: sex, age: age).ageRange
+        if range.upperBound >= 200 { return "\(range.lowerBound)+" }
+        return "\(range.lowerBound)–\(range.upperBound)"
+    }
+
+    /// Position of a value on the five-segment ring: the active level and the
+    /// 0…1 fraction through that level's band. Open-ended bands reuse the
+    /// adjacent band's span so the marker keeps moving sensibly.
+    static func ringPosition(for value: Double, sex: Biosex, age: Int) -> (level: FitnessLevel, fraction: Double) {
+        let b = thresholds(for: sex, age: age).bounds
+        let level = self.level(for: value, sex: sex, age: age)
+        let fraction: Double
+        switch level {
+        case .low:
+            fraction = value / b[0]
+        case .belowAverage:
+            fraction = (value - b[0]) / (b[1] - b[0])
+        case .average:
+            fraction = (value - b[1]) / (b[2] - b[1])
+        case .aboveAverage:
+            fraction = (value - b[2]) / (b[3] - b[2])
+        case .high:
+            fraction = (value - b[3]) / (b[3] - b[2])
+        }
+        return (level, min(max(fraction, 0), 1))
     }
 }

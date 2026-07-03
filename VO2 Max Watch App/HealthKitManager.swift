@@ -15,34 +15,25 @@ final class HealthKitManager: ObservableObject {
 
     @Published var latestVO2Max: Double?
     @Published var latestSampleDate: Date?
+    /// Full VO2 Max history, ascending by date. Views filter it per range (6M / 1Y / All).
     @Published var history: [VO2MaxPoint] = []
     @Published var age: Int = 35
     @Published var biologicalSex: Biosex = .male
     @Published var authorizationRequested = false
     @Published var authorizationError: String?
 
-    // Manual profile override, editable in the app and persisted across launches.
-    // When enabled, these values are used for level calculations instead of the Health-derived ones.
-    @Published var useManualProfile: Bool = UserDefaults.standard.bool(forKey: "useManualProfile") {
-        didSet { UserDefaults.standard.set(useManualProfile, forKey: "useManualProfile") }
-    }
-    @Published var manualAge: Int = (UserDefaults.standard.object(forKey: "manualAge") as? Int) ?? 35 {
-        didSet { UserDefaults.standard.set(manualAge, forKey: "manualAge") }
-    }
-    @Published var manualSexIsMale: Bool = (UserDefaults.standard.object(forKey: "manualSexIsMale") as? Bool) ?? true {
-        didSet { UserDefaults.standard.set(manualSexIsMale, forKey: "manualSexIsMale") }
-    }
-
-    /// Age used for classification — manual override if enabled, otherwise Health-derived.
-    var effectiveAge: Int { useManualProfile ? manualAge : age }
-    /// Biological sex used for classification — manual override if enabled, otherwise Health-derived.
-    var effectiveSex: Biosex { useManualProfile ? (manualSexIsMale ? .male : .female) : biologicalSex }
-
     private var vo2MaxType: HKQuantityType {
         HKQuantityType.quantityType(forIdentifier: .vo2Max)!
     }
 
     func requestAuthorization() {
+        #if DEBUG
+        // Simulator/preview aid: launch with "-mockHealth 1" to render the design's sample state.
+        if UserDefaults.standard.bool(forKey: "mockHealth") {
+            loadMockData()
+            return
+        }
+        #endif
         guard HKHealthStore.isHealthDataAvailable() else {
             DispatchQueue.main.async {
                 self.authorizationError = "Health data isn't available on this device."
@@ -69,6 +60,23 @@ final class HealthKitManager: ObservableObject {
             self.fetchHistory()
         }
     }
+
+    #if DEBUG
+    private func loadMockData() {
+        let calendar = Calendar.current
+        let monthly: [Double] = [43.1, 43.8, 44.5, 45.0, 45.8, 46.2, 45.6, 45.9, 46.2, 46.0, 46.8,
+                                 46.9, 47.2, 47.0, 47.7, 48.0, 48.1, 46.9, 47.2, 47.0, 47.7, 48.0, 48.2]
+        history = monthly.enumerated().map { i, v in
+            let date = calendar.date(byAdding: .month, value: i - (monthly.count - 1), to: Date()) ?? Date()
+            return VO2MaxPoint(date: date, value: v)
+        }
+        latestVO2Max = 48.2
+        latestSampleDate = Date()
+        age = 34
+        biologicalSex = .male
+        authorizationRequested = true
+    }
+    #endif
 
     private func loadDemographics() {
         var newAge: Int?
@@ -105,11 +113,9 @@ final class HealthKitManager: ObservableObject {
         healthStore.execute(query)
     }
 
-    func fetchHistory(months: Int = 12) {
-        let startDate = Calendar.current.date(byAdding: .month, value: -months, to: Date())
-        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: Date(), options: .strictStartDate)
+    func fetchHistory() {
         let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: true)
-        let query = HKSampleQuery(sampleType: vo2MaxType, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: [sort]) { [weak self] _, samples, _ in
+        let query = HKSampleQuery(sampleType: vo2MaxType, predicate: nil, limit: HKObjectQueryNoLimit, sortDescriptors: [sort]) { [weak self] _, samples, _ in
             guard let self, let samples = samples as? [HKQuantitySample] else { return }
             let points = samples.map { VO2MaxPoint(date: $0.endDate, value: $0.quantity.doubleValue(for: self.vo2MaxUnit)) }
             DispatchQueue.main.async {

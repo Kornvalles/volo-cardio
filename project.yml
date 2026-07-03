@@ -15,18 +15,18 @@ targets:
       - path: "VO2 Max iOS App"
       - path: "VO2 Max Watch App/VO2MaxClassifier.swift"
       - path: "VO2 Max Watch App/HealthKitManager.swift"
-      - path: "VO2 Max Watch App/GaugeStrip.swift"
-      - path: "VO2 Max Watch App/RadialGauge.swift"
+      - path: "VO2 Max Watch App/Theme.swift"
     dependencies:
       - target: "VO2 Max Watch App"
         embed: true
     info:
       path: "VO2 Max iOS App/Info.plist"
       properties:
-        CFBundleDisplayName: "VO2 Max"
-        CFBundleName: "VO2 Max"
-        NSHealthShareUsageDescription: "VO2 Max reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges."
+        CFBundleDisplayName: "Volo"
+        CFBundleName: "Volo"
+        NSHealthShareUsageDescription: "Volo reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges."
         UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
     entitlements:
@@ -36,8 +36,8 @@ targets:
         com.apple.developer.healthkit.access: []
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.kornval.vo2max
-        PRODUCT_NAME: "VO2 Max"
+        PRODUCT_BUNDLE_IDENTIFIER: com.kornval.volo
+        PRODUCT_NAME: "Volo"
         DEVELOPMENT_TEAM: MP6E8CFUU7
         CODE_SIGN_STYLE: Automatic
         SWIFT_VERSION: "5.0"
@@ -61,12 +61,12 @@ targets:
     info:
       path: "VO2 Max Watch App/Info.plist"
       properties:
-        CFBundleDisplayName: "VO2 Max"
-        CFBundleName: "VO2 Max"
+        CFBundleDisplayName: "Volo"
+        CFBundleName: "Volo"
         WKApplication: true
-        WKCompanionAppBundleIdentifier: com.kornval.vo2max
+        WKCompanionAppBundleIdentifier: com.kornval.volo
         WKRunsIndependentlyOfCompanionApp: true
-        NSHealthShareUsageDescription: "VO2 Max reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges."
+        NSHealthShareUsageDescription: "Volo reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges."
     entitlements:
       path: "VO2 Max Watch App/VO2Max.entitlements"
       properties:
@@ -74,8 +74,8 @@ targets:
         com.apple.developer.healthkit.access: []
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.kornval.vo2max.watchkitapp
-        PRODUCT_NAME: "VO2 Max"
+        PRODUCT_BUNDLE_IDENTIFIER: com.kornval.volo.watchkitapp
+        PRODUCT_NAME: "Volo"
         DEVELOPMENT_TEAM: MP6E8CFUU7
         CODE_SIGN_STYLE: Automatic
         SWIFT_VERSION: "5.0"
@@ -93,6 +93,7 @@ targets:
     sources:
       - path: "VO2 Max Complication"
       - path: "VO2 Max Watch App/VO2MaxClassifier.swift"
+      - path: "VO2 Max Watch App/Theme.swift"
     info:
       path: "VO2 Max Complication/Info.plist"
       properties:
@@ -107,8 +108,8 @@ targets:
         com.apple.developer.healthkit.access: []
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.kornval.vo2max.watchkitapp.cfitwidget
-        PRODUCT_NAME: "VO2 Max Complication"
+        PRODUCT_BUNDLE_IDENTIFIER: com.kornval.volo.watchkitapp.cfitwidget
+        PRODUCT_NAME: "Volo Complication"
         DEVELOPMENT_TEAM: MP6E8CFUU7
         CODE_SIGN_STYLE: Automatic
         SWIFT_VERSION: "5.0"

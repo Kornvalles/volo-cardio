@@ -1,7 +1,7 @@
 import Foundation
 import HealthKit
 
-/// Reads a single VO2 Max snapshot (latest value + demographics) for the complication.
+/// Reads a VO2 Max snapshot (latest value, demographics, recent history) for the complication.
 ///
 /// The complication is an extension of the main app, so it shares the app's HealthKit
 /// authorization — no separate permission prompt is needed here. If the app hasn't been
@@ -27,17 +27,32 @@ enum WidgetHealth {
             if s == .male { sex = .male } else if s == .female { sex = .female }
         }
 
-        let bands = VO2MaxClassifier.bands(for: sex, age: age)
-        let domainMax = (bands[2].upperBound ?? 50) * 1.2
-        let median = VO2MaxClassifier.researchMedian(for: sex, age: age)
-
         let type = HKQuantityType.quantityType(forIdentifier: .vo2Max)!
-        let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
-        let query = HKSampleQuery(sampleType: type, predicate: nil, limit: 1, sortDescriptors: [sort]) { _, samples, _ in
-            let value = (samples?.first as? HKQuantitySample)?.quantity.doubleValue(for: vo2Unit)
+        let start = Calendar.current.date(byAdding: .month, value: -6, to: Date())
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: Date(), options: [])
+        let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: true)
+        let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: [sort]) { _, samples, _ in
+            let values = (samples as? [HKQuantitySample])?.map { $0.quantity.doubleValue(for: vo2Unit) } ?? []
+            let value = values.last
             let level = value.map { VO2MaxClassifier.level(for: $0, sex: sex, age: age) }
-            completion(VO2Entry(date: Date(), value: value, level: level, median: median, domainMax: domainMax))
+            let fraction: Double
+            if let value {
+                let pos = VO2MaxClassifier.ringPosition(for: value, sex: sex, age: age)
+                fraction = (Double(pos.level.rawValue) + pos.fraction) / 5
+            } else {
+                fraction = 0
+            }
+            completion(VO2Entry(date: Date(), value: value, level: level,
+                                gaugeFraction: fraction, history: downsample(values, to: 12)))
         }
         store.execute(query)
+    }
+
+    /// Keep at most `target` evenly spaced points so the sparkline stays smooth.
+    private static func downsample(_ values: [Double], to target: Int) -> [Double] {
+        guard values.count > target, target >= 2 else { return values }
+        return (0..<target).map { i in
+            values[Int(round(Double(i) * Double(values.count - 1) / Double(target - 1)))]
+        }
     }
 }
