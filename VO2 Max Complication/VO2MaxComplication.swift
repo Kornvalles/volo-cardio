@@ -63,7 +63,7 @@ struct VO2ComplicationEntryView: View {
         }
     }
 
-    // MARK: - Circular: 270° edge gauge with VO₂ + whole number inside
+    // MARK: - Circular: 270° edge gauge with the whole number filling the dial
 
     private var circular: some View {
         GeometryReader { geo in
@@ -71,23 +71,23 @@ struct VO2ComplicationEntryView: View {
             ZStack {
                 Circle()
                     .trim(from: 0, to: 270.0 / 360.0)
-                    .stroke(Theme.white(0.12), style: StrokeStyle(lineWidth: s * 0.067, lineCap: .round))
+                    .stroke(Theme.white(0.12), style: StrokeStyle(lineWidth: s * 0.08, lineCap: .round))
                     .rotationEffect(.degrees(135))
-                    .padding(s * 0.034)
+                    .padding(s * 0.04)
                 Circle()
                     .trim(from: 0, to: 270.0 / 360.0 * entry.gaugeFraction)
-                    .stroke(Theme.accent, style: StrokeStyle(lineWidth: s * 0.067, lineCap: .round))
+                    .stroke(Theme.accent, style: StrokeStyle(lineWidth: s * 0.08, lineCap: .round))
                     .rotationEffect(.degrees(135))
-                    .padding(s * 0.034)
-                VStack(spacing: 0) {
-                    (Text("VO").font(.system(size: s * 0.087, weight: .semibold))
-                        + Text("2").font(.system(size: s * 0.074, weight: .semibold)).baselineOffset(-1))
-                        .foregroundStyle(Theme.label(0.55))
-                    Text(wholeText)
-                        .font(.system(size: s * 0.29, weight: .semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(.white)
-                }
+                    .padding(s * 0.04)
+                // Single large number filling the dial — the tiny "VO₂" caption
+                // was illegible at this size and only shrank the reading.
+                Text(wholeText)
+                    .font(.system(size: s * 0.5, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                    .padding(.horizontal, s * 0.18)
             }
             .frame(width: s, height: s)
         }
