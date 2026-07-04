@@ -204,6 +204,8 @@ struct ProfileView: View {
 
     private var healthAppLink: some View {
         Button {
+            // Current iOS no longer honors deep links to a specific Health
+            // metric (VO₂ Max), so open the Health app to its Summary screen.
             openURL(URL(string: "x-apple-health://")!)
         } label: {
             HStack(spacing: 12) {
