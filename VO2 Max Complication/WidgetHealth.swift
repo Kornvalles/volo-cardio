@@ -11,8 +11,17 @@ enum WidgetHealth {
     private static let vo2Unit = HKUnit(from: "ml/(kg*min)")
 
     static func snapshot(completion: @escaping (VO2Entry) -> Void) {
+        // Entitlement drives whether the larger faces render; resolve it first,
+        // then read Health.
+        Task {
+            let premium = await PremiumProduct.hasActiveEntitlement()
+            readSnapshot(isPremium: premium, completion: completion)
+        }
+    }
+
+    private static func readSnapshot(isPremium: Bool, completion: @escaping (VO2Entry) -> Void) {
         guard HKHealthStore.isHealthDataAvailable() else {
-            completion(.placeholder(value: nil))
+            completion(.placeholder(value: nil, isPremium: isPremium))
             return
         }
 
@@ -43,7 +52,8 @@ enum WidgetHealth {
                 fraction = 0
             }
             completion(VO2Entry(date: Date(), value: value, level: level,
-                                gaugeFraction: fraction, history: downsample(values, to: 12)))
+                                gaugeFraction: fraction, history: downsample(values, to: 12),
+                                isPremium: isPremium))
         }
         store.execute(query)
     }
