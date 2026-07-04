@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Distribution to App Store Connect / TestFlight -->
+    <key>method</key>
+    <string>app-store</string>
+    <key>teamID</key>
+    <string>MP6E8CFUU7</string>
+    <!-- Let Xcode fetch/create the App Store distribution profiles for all
+         three bundle ids (phone, watch app, complication) using the API key
+         passed on the xcodebuild command line. -->
+    <key>signingStyle</key>
+    <string>automatic</string>
+    <key>uploadSymbols</key>
+    <true/>
+    <!-- Keep the build number we set at archive time; don't let export bump it. -->
+    <key>manageAppVersionAndBuildNumber</key>
+    <false/>
+    <key>destination</key>
+    <string>export</string>
+</dict>
+</plist>
