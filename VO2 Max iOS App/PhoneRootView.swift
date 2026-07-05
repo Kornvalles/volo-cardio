@@ -28,11 +28,7 @@ struct PhoneRootView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            if health.latestVO2Max != nil {
-                tabbed
-            } else {
-                HealthGateView()
-            }
+            tabbed
         }
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
@@ -57,9 +53,17 @@ struct PhoneRootView: View {
     private var content: some View {
         switch tab {
         case .home:
-            HomeView(onProfile: { select(.profile) },
-                     onLevels: { push(.levels) },
-                     onTrends: { push(.trends) })
+            if health.latestVO2Max != nil {
+                HomeView(onProfile: { select(.profile) },
+                         onLevels: { push(.levels) },
+                         onTrends: { push(.trends) })
+            } else {
+                // No reading yet: keep the tab bar (and the paywall behind
+                // Levels/Trends/Profile) reachable instead of blocking the
+                // whole app — otherwise a reviewer with no VO2 Max data can
+                // never reach Subscribe. See HealthGateView.
+                HealthGateView()
+            }
         case .levels:
             gated(.levels) { CategoryView(showBack: fromHome, onBack: { goHome() }) }
         case .trends:
@@ -106,6 +110,10 @@ struct PhoneRootView: View {
 /// authorization error.
 private struct HealthGateView: View {
     @EnvironmentObject var health: HealthKitManager
+    /// Fallback so the spinner can never hang forever if the HealthKit
+    /// authorization callback is slow or never returns — after a short wait we
+    /// fall through to the actionable empty state (with the Open Settings hint).
+    @State private var timedOut = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -114,7 +122,7 @@ private struct HealthGateView: View {
                     .font(.system(size: 15))
                     .foregroundStyle(Theme.label(0.6))
                     .multilineTextAlignment(.center)
-            } else if health.authorizationRequested {
+            } else if health.authorizationRequested || timedOut {
                 Text("No reading yet")
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
@@ -147,5 +155,9 @@ private struct HealthGateView: View {
         }
         .padding(.horizontal, 32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .task {
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            timedOut = true
+        }
     }
 }
