@@ -5,3 +5,7 @@ DerivedData/
 *.xcworkspace/xcuserdata/
 *.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
 .swiftpm/
+
+# Signing credentials — never commit these (used to derive CI secrets)
+*.p8
+*.p12
