@@ -31,8 +31,10 @@ secret**. All are required.
 ### 1. App Store Connect API key (`ASC_*`)
 
 App Store Connect → **Users and Access → Integrations → App Store Connect
-API** → **+** to generate a key. Give it the **App Manager** role (needed to
-create signing profiles and upload builds).
+API** → **+** to generate a key. Give it the **Admin** role. (App Manager is
+*not* enough: the export step uses Xcode cloud-managed signing, and access to
+the cloud distribution certificate is gated to Admin / Account Holder keys —
+an App Manager key fails export with "Cloud signing permission error".)
 
 - Copy the **Key ID** → `ASC_KEY_ID`.
 - Copy the **Issuer ID** shown above the key list → `ASC_ISSUER_ID`.
