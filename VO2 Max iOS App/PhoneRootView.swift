@@ -122,6 +122,21 @@ private struct HealthGateView: View {
                     .font(.system(size: 15))
                     .foregroundStyle(Theme.label(0.55))
                     .multilineTextAlignment(.center)
+                Text("Already have data? Make sure Volo can read Cardio Fitness in Settings › Health › Data Access & Devices.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.label(0.4))
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 4)
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                } label: {
+                    Text("Open Settings")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
+                }
+                .padding(.top, 8)
             } else {
                 ProgressView()
                     .tint(Theme.label(0.6))
