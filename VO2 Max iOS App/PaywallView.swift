@@ -117,6 +117,7 @@ struct PaywallSheet: View {
     @EnvironmentObject var subscription: SubscriptionStore
     @Environment(\.dismiss) private var dismiss
     @State private var selectedID: String?
+    @State private var retrying = false
 
     var body: some View {
         ZStack {
@@ -132,7 +133,9 @@ struct PaywallSheet: View {
                             .foregroundStyle(Color(red: 1, green: 0.42, blue: 0.42))
                             .padding(.bottom, 12)
                     }
-                    subscribeButton.padding(.bottom, 14)
+                    if !planOptions.isEmpty {
+                        subscribeButton.padding(.bottom, 14)
+                    }
                     footer
                 }
                 .padding(.horizontal, 24)
@@ -233,7 +236,13 @@ struct PaywallSheet: View {
     @ViewBuilder
     private var plans: some View {
         let list = planOptions
-        if list.isEmpty {
+        if !list.isEmpty {
+            VStack(spacing: 10) {
+                ForEach(list) { plan in
+                    planRow(plan)
+                }
+            }
+        } else if !subscription.didAttemptLoad || retrying {
             HStack(spacing: 10) {
                 ProgressView().tint(Theme.label(0.6))
                 Text("Loading plans…")
@@ -243,12 +252,38 @@ struct PaywallSheet: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 20)
         } else {
-            VStack(spacing: 10) {
-                ForEach(list) { plan in
-                    planRow(plan)
-                }
-            }
+            unavailablePlans
         }
+    }
+
+    /// Products finished loading but none came back — usually the App Store has
+    /// no purchasable subscriptions yet (e.g. the Paid Apps agreement isn't
+    /// active, or they haven't propagated). Show a clear message with a retry
+    /// instead of an endless spinner.
+    private var unavailablePlans: some View {
+        VStack(spacing: 14) {
+            Text("Subscriptions aren’t available right now. Please check your connection and try again in a little while.")
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.label(0.6))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                Task {
+                    retrying = true
+                    await subscription.loadProducts()
+                    await subscription.refreshEntitlement()
+                    retrying = false
+                    syncSelection()
+                }
+            } label: {
+                Text("Try again")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 20)
     }
 
     private func planRow(_ plan: Plan) -> some View {
