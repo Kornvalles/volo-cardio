@@ -26,6 +26,8 @@ targets:
         CFBundleDisplayName: "Volo Cardio"
         CFBundleName: "Volo Cardio"
         NSHealthShareUsageDescription: "Volo Cardio reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges."
+        NSHealthUpdateUsageDescription: "Volo Cardio only reads your Cardio Fitness data and does not write any data back to the Health app."
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations:
@@ -44,7 +46,7 @@ targets:
         SWIFT_VERSION: "5.0"
         MARKETING_VERSION: "1.0.1"
         CURRENT_PROJECT_VERSION: "1"
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -68,6 +70,7 @@ targets:
         WKCompanionAppBundleIdentifier: com.kornval.volo
         WKRunsIndependentlyOfCompanionApp: true
         NSHealthShareUsageDescription: "Volo Cardio reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges."
+        NSHealthUpdateUsageDescription: "Volo Cardio only reads your Cardio Fitness data and does not write any data back to the Health app."
     entitlements:
       path: "VO2 Max Watch App/VO2Max.entitlements"
       properties:
@@ -101,6 +104,7 @@ targets:
       properties:
         CFBundleDisplayName: "Volo Cardio"
         NSHealthShareUsageDescription: "Shows your latest VO2 max and cardio fitness level on your watch face."
+        NSHealthUpdateUsageDescription: "Volo Cardio only reads your Cardio Fitness data and does not write any data back to the Health app."
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:

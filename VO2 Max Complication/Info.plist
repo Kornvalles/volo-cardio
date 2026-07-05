@@ -27,5 +27,7 @@
 	</dict>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Shows your latest VO2 max and cardio fitness level on your watch face.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Volo Cardio only reads your Cardio Fitness data and does not write any data back to the Health app.</string>
 </dict>
 </plist>

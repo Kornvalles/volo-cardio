@@ -20,8 +20,12 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Volo Cardio reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Volo Cardio only reads your Cardio Fitness data and does not write any data back to the Health app.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>
