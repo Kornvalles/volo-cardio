@@ -16,6 +16,7 @@ targets:
       - path: "VO2 Max Watch App/VO2MaxClassifier.swift"
       - path: "VO2 Max Watch App/HealthKitManager.swift"
       - path: "VO2 Max Watch App/Theme.swift"
+      - path: "VO2 Max Watch App/Subscription.swift"
     dependencies:
       - target: "VO2 Max Watch App"
         embed: true
@@ -94,6 +95,7 @@ targets:
       - path: "VO2 Max Complication"
       - path: "VO2 Max Watch App/VO2MaxClassifier.swift"
       - path: "VO2 Max Watch App/Theme.swift"
+      - path: "VO2 Max Watch App/Subscription.swift"
     info:
       path: "VO2 Max Complication/Info.plist"
       properties:
@@ -125,6 +127,7 @@ schemes:
         "VO2 Max": all
     run:
       config: Debug
+      storeKitConfiguration: Volo.storekit
     archive:
       config: Release
   VO2 Max Watch App:

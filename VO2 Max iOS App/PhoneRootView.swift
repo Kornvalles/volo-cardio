@@ -6,6 +6,7 @@ import SwiftUI
 struct PhoneRootView: View {
     @EnvironmentObject var health: HealthKitManager
     @EnvironmentObject var profile: ProfileStore
+    @EnvironmentObject var subscription: SubscriptionStore
 
     @State private var tab: AppTab = Self.initialTab
     @State private var fromHome = false
@@ -60,11 +61,24 @@ struct PhoneRootView: View {
                      onLevels: { push(.levels) },
                      onTrends: { push(.trends) })
         case .levels:
-            CategoryView(showBack: fromHome, onBack: { goHome() })
+            gated(.levels) { CategoryView(showBack: fromHome, onBack: { goHome() }) }
         case .trends:
-            HistoryView(showBack: fromHome, onBack: { goHome() })
+            gated(.trends) { HistoryView(showBack: fromHome, onBack: { goHome() }) }
         case .profile:
-            ProfileView()
+            gated(.profile) { ProfileView() }
+        }
+    }
+
+    /// Home is always free; Levels, Trends, and Profile require Premium. When
+    /// locked, show the paywall gate in place of the screen (keeping the Home
+    /// back pill when the screen was pushed from Home).
+    @ViewBuilder
+    private func gated<Content: View>(_ feature: PremiumFeature,
+                                      @ViewBuilder content: () -> Content) -> some View {
+        if subscription.isSubscribed {
+            content()
+        } else {
+            LockedFeatureView(feature: feature, showBack: fromHome, onBack: { goHome() })
         }
     }
 

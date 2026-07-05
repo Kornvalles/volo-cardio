@@ -9,10 +9,14 @@ struct VO2Entry: TimelineEntry {
     let gaugeFraction: Double
     /// Recent history for the rectangular sparkline, oldest first.
     let history: [Double]
+    /// Whether Volo Premium is active. The small circular face is always free;
+    /// the corner, rectangular, and inline faces show a locked state without it.
+    let isPremium: Bool
 
-    static func placeholder(value: Double?) -> VO2Entry {
+    static func placeholder(value: Double?, isPremium: Bool = true) -> VO2Entry {
         VO2Entry(date: Date(), value: value, level: value.map { _ in .aboveAverage },
-                 gaugeFraction: 0.66, history: [46.9, 47.2, 47.0, 47.7, 48.0, 48.2])
+                 gaugeFraction: 0.66, history: [46.9, 47.2, 47.0, 47.7, 48.0, 48.2],
+                 isPremium: isPremium)
     }
 }
 
@@ -50,16 +54,47 @@ struct VO2ComplicationEntryView: View {
     var body: some View {
         switch family {
         case .accessoryCircular:
+            // The small circular face is free.
             circular
         case .accessoryCorner:
-            corner
+            if entry.isPremium { corner } else { lockedCorner }
         case .accessoryRectangular:
-            rectangular
+            if entry.isPremium { rectangular } else { lockedRectangular }
         case .accessoryInline:
-            Label("VO₂ \(decimalText) · \(entry.level?.compactName ?? "No reading")",
-                  systemImage: "heart.fill")
+            if entry.isPremium {
+                Label("VO₂ \(decimalText) · \(entry.level?.compactName ?? "No reading")",
+                      systemImage: "heart.fill")
+            } else {
+                Label("VO₂ Premium — subscribe in Volo", systemImage: "lock.fill")
+            }
         default:
             Text(decimalText)
+        }
+    }
+
+    // MARK: - Locked (non-circular Premium faces)
+
+    private var lockedCorner: some View {
+        Image(systemName: "lock.fill")
+            .font(.system(size: 18, weight: .semibold))
+            .foregroundStyle(Theme.accent)
+            .widgetLabel("Volo Premium")
+    }
+
+    private var lockedRectangular: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "lock.fill")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Volo Premium")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                Text("Subscribe to unlock")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.label(0.5))
+            }
+            Spacer(minLength: 0)
         }
     }
 
