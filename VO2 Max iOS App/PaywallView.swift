@@ -79,6 +79,13 @@ struct LockedFeatureView: View {
         .sheet(isPresented: $showPaywall) {
             PaywallSheet()
         }
+        #if DEBUG
+        // Debug aid: launch with "-openPaywall 1" to present the purchase sheet
+        // straight away (for QA / screenshots), same spirit as "-screen".
+        .onAppear {
+            if UserDefaults.standard.bool(forKey: "openPaywall") { showPaywall = true }
+        }
+        #endif
     }
 
     private var lockBadge: some View {
@@ -161,26 +168,42 @@ struct PaywallSheet: View {
         let price: String
         let bestValue: Bool
         let product: Product?
+        /// e.g. "1 month free" when the user is still eligible for the intro
+        /// free trial, else nil.
+        var trial: String? = nil
     }
 
     /// Real products when available, else DEBUG placeholders.
     private var planOptions: [Plan] {
+        #if DEBUG
+        // QA aid: "-mockPlans 1" forces the placeholder plans (with a sample
+        // trial) so the paywall UI can be previewed without a live StoreKit
+        // offer — real products under simctl carry no intro offer.
+        if UserDefaults.standard.bool(forKey: "mockPlans") { return debugPlans }
+        #endif
         if !subscription.products.isEmpty {
             return subscription.products.map { product in
                 Plan(id: product.id,
                      title: planTitle(product),
                      price: "\(product.displayPrice)\(periodSuffix(product))",
                      bestValue: product.id == subscription.yearly?.id,
-                     product: product)
+                     product: product,
+                     trial: trialLabel(product))
             }
         }
         if subscription.canUseDebugMocks {
-            return [
-                Plan(id: "debug.monthly", title: "Monthly", price: "$1.99 / month", bestValue: false, product: nil),
-                Plan(id: "debug.yearly", title: "Yearly", price: "$14.99 / year", bestValue: true, product: nil),
-            ]
+            return debugPlans
         }
         return []
+    }
+
+    /// Placeholder plans for DEBUG previews — carry a sample free trial so the
+    /// trial UI is demoable without a live StoreKit offer.
+    private var debugPlans: [Plan] {
+        [
+            Plan(id: "debug.monthly", title: "Monthly", price: "$1.99 / month", bestValue: false, product: nil, trial: "1 month free"),
+            Plan(id: "debug.yearly", title: "Yearly", price: "$14.99 / year", bestValue: true, product: nil, trial: "1 month free"),
+        ]
     }
 
     /// Default the selection to the best-value plan, else the first.
@@ -297,9 +320,18 @@ struct PaywallSheet: View {
                     Text(plan.title)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white)
-                    Text(plan.price)
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.label(0.55))
+                    if let trial = plan.trial {
+                        Text(trial)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.accent)
+                        Text("then \(plan.price)")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.label(0.5))
+                    } else {
+                        Text(plan.price)
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.label(0.55))
+                    }
                 }
                 Spacer(minLength: 0)
                 if plan.bestValue {
@@ -336,7 +368,7 @@ struct PaywallSheet: View {
                 if busy {
                     ProgressView().tint(.black)
                 } else {
-                    Text("Subscribe")
+                    Text(plan?.trial != nil ? "Start free trial" : "Subscribe")
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.black)
                 }
@@ -361,7 +393,7 @@ struct PaywallSheet: View {
             }
             .buttonStyle(.plain)
 
-            Text("Billed to your Apple account. Renews automatically until cancelled; manage or cancel anytime in Settings.")
+            Text(disclosureText)
                 .font(.system(size: 11))
                 .foregroundStyle(Theme.label(0.4))
                 .multilineTextAlignment(.center)
@@ -369,6 +401,17 @@ struct PaywallSheet: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 4)
+    }
+
+    /// App Review requires the offer terms be shown on the paywall: when the
+    /// selected plan carries a trial, spell out the length, the price after, and
+    /// how to cancel.
+    private var disclosureText: String {
+        let plan = planOptions.first { $0.id == selectedID }
+        if let plan, let trial = plan.trial {
+            return "\(trial), then \(plan.price). Cancel anytime in Settings before the trial ends to avoid charges. Billed to your Apple account."
+        }
+        return "Billed to your Apple account. Renews automatically until cancelled; manage or cancel anytime in Settings."
     }
 
     private func planTitle(_ product: Product) -> String {
@@ -389,5 +432,30 @@ struct PaywallSheet: View {
         case .day: return " / day"
         default: return ""
         }
+    }
+
+    /// "1 month free" when the user is still eligible for the product's
+    /// introductory free trial, else nil. Gated on `trialEligibleProductIDs` so
+    /// we never promise a trial to someone who has already used one.
+    private func trialLabel(_ product: Product) -> String? {
+        guard subscription.trialEligibleProductIDs.contains(product.id),
+              let offer = product.subscription?.introductoryOffer,
+              offer.paymentMode == .freeTrial else { return nil }
+        return "\(periodText(offer.period)) free"
+    }
+
+    /// A subscription period as human text, e.g. `P1M` → "1 month", `P7D` →
+    /// "7 days".
+    private func periodText(_ period: Product.SubscriptionPeriod) -> String {
+        let n = period.value
+        let unit: String
+        switch period.unit {
+        case .day: unit = "day"
+        case .week: unit = "week"
+        case .month: unit = "month"
+        case .year: unit = "year"
+        @unknown default: unit = "period"
+        }
+        return "\(n) \(unit)\(n == 1 ? "" : "s")"
     }
 }
