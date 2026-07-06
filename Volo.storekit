@@ -23,7 +23,11 @@
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "A1B2C3D4-0000-0000-0000-000000000011",
-          "introductoryOffer" : null,
+          "introductoryOffer" : {
+            "internalID" : "A1B2C3D4-0000-0000-0000-0000000000A1",
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1M"
+          },
           "localizations" : [
             {
               "description" : "Unlock Levels, Trends, and Profile.",
@@ -44,7 +48,11 @@
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "A1B2C3D4-0000-0000-0000-000000000012",
-          "introductoryOffer" : null,
+          "introductoryOffer" : {
+            "internalID" : "A1B2C3D4-0000-0000-0000-0000000000A2",
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1M"
+          },
           "localizations" : [
             {
               "description" : "Unlock Levels, Trends, and Profile.",

@@ -19,6 +19,11 @@ final class SubscriptionStore: ObservableObject {
     @Published var purchasing: String?
     /// A user-facing error from the last purchase / restore attempt.
     @Published var errorMessage: String?
+    /// Product ids for which the signed-in Apple ID is still eligible for the
+    /// introductory free trial. Drives the trial copy on the paywall — we only
+    /// promise a trial to users who will actually receive one (intro offers are
+    /// one per subscription group per Apple ID).
+    @Published private(set) var trialEligibleProductIDs: Set<String> = []
 
     /// DEBUG override from `-mockPremium 1|0`, so both states can be previewed
     /// without a real transaction. `nil` in Release and when the arg is absent.
@@ -53,10 +58,23 @@ final class SubscriptionStore: ObservableObject {
         do {
             let loaded = try await Product.products(for: PremiumProduct.all)
             products = loaded.sorted { $0.price < $1.price }
+            await refreshIntroEligibility()
         } catch {
             errorMessage = "Couldn’t load subscription options. Check your connection and try again."
         }
         didAttemptLoad = true
+    }
+
+    /// Recompute introductory free-trial eligibility for each loaded product.
+    /// Eligibility is per subscription group and per Apple ID, so only StoreKit
+    /// can answer it — it can't be inferred from the product alone.
+    func refreshIntroEligibility() async {
+        var eligible: Set<String> = []
+        for product in products {
+            guard let sub = product.subscription, sub.introductoryOffer != nil else { continue }
+            if await sub.isEligibleForIntroOffer { eligible.insert(product.id) }
+        }
+        trialEligibleProductIDs = eligible
     }
 
     /// True when there are no real StoreKit products to show but we're in a
