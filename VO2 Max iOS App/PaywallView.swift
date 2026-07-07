@@ -1,6 +1,14 @@
 import StoreKit
 import SwiftUI
 
+/// Legal links App Review (Guideline 3.1.2) requires on the purchase screen:
+/// Apple's standard Terms of Use (EULA) and Volo's hosted privacy policy. The
+/// same two links also appear in the App Store description metadata.
+enum PaywallLinks {
+    static let terms = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+    static let privacy = URL(string: "https://www.kornval.com/volo/privacy")!
+}
+
 /// The three paid screens, for labeling the gate.
 enum PremiumFeature {
     case levels, trends, profile
@@ -398,9 +406,23 @@ struct PaywallSheet: View {
                 .foregroundStyle(Theme.label(0.4))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+
+            legalLinks
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 4)
+    }
+
+    /// Functional Terms of Use (EULA) and Privacy Policy links, required on the
+    /// purchase screen by App Review Guideline 3.1.2.
+    private var legalLinks: some View {
+        HStack(spacing: 6) {
+            Link("Terms of Use", destination: PaywallLinks.terms)
+            Text("·").foregroundStyle(Theme.label(0.3))
+            Link("Privacy Policy", destination: PaywallLinks.privacy)
+        }
+        .font(.system(size: 11, weight: .medium))
+        .tint(Theme.label(0.55))
     }
 
     /// App Review requires the offer terms be shown on the paywall: when the
