@@ -2,6 +2,7 @@
 build/
 DerivedData/
 *.xcodeproj/xcuserdata/
+*.xcodeproj/xcshareddata/xcodecloud/
 *.xcworkspace/xcuserdata/
 *.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
 .swiftpm/
