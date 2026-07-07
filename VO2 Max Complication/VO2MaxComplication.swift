@@ -51,6 +51,16 @@ struct VO2ComplicationEntryView: View {
         entry.value.map { String(format: "%.1f", $0) } ?? "--"
     }
 
+    /// One spoken summary of the reading for VoiceOver on the graphic faces.
+    private var accessibilityText: String {
+        guard let v = entry.value else { return "VO₂ Max, no reading" }
+        let reading = v.formatted(.number.precision(.fractionLength(1)))
+        if let level = entry.level {
+            return "VO₂ Max \(reading), \(level.name)"
+        }
+        return "VO₂ Max \(reading)"
+    }
+
     var body: some View {
         switch family {
         case .accessoryCircular:
@@ -126,6 +136,8 @@ struct VO2ComplicationEntryView: View {
             }
             .frame(width: s, height: s)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
     }
 
     // MARK: - Corner: number + caption, arc gauge along the corner
@@ -148,6 +160,7 @@ struct VO2ComplicationEntryView: View {
             }
             .tint(Theme.accent)
         }
+        .accessibilityLabel(accessibilityText)
     }
 
     // MARK: - Rectangular: header row, big number, sparkline
@@ -179,8 +192,11 @@ struct VO2ComplicationEntryView: View {
                 Spacer()
                 sparkline
                     .frame(width: 56, height: 26)
+                    .accessibilityHidden(true)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
     }
 
     @ViewBuilder

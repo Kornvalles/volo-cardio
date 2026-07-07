@@ -12,6 +12,7 @@ struct LevelRing: View {
     let age: Int
 
     @State private var pulsing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let startAngle: Double = 135 // CSS conic "from 225deg"
     private static let segmentSweep: Double = 50
@@ -74,10 +75,23 @@ struct LevelRing: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .onAppear {
+            // Respect Reduce Motion: hold the glow steady instead of pulsing.
+            guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 2.25).repeatForever(autoreverses: true)) {
                 pulsing = true
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Cardio fitness")
+        .accessibilityValue(Text(ringAccessibilityValue))
+    }
+
+    /// One spoken summary of the ring for VoiceOver, e.g.
+    /// "48.2 VO₂ Max, Above Average, level 4 of 5".
+    private var ringAccessibilityValue: String {
+        let reading = value.formatted(.number.precision(.fractionLength(1)))
+        let pos = valuePosition.level
+        return "\(reading) VO₂ Max, \(pos.name), \(pos.accessibilityRank)"
     }
 
     private func markerDot(s: CGFloat, lineWidth: CGFloat) -> some View {

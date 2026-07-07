@@ -121,5 +121,7 @@ struct CategoryView: View {
                 .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 12))
             }
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isActive ? [.isSelected] : [])
     }
 }

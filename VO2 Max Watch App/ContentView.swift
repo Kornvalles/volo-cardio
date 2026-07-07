@@ -55,6 +55,15 @@ struct ContentView: View {
                 .background(Theme.accent.opacity(0.16), in: Capsule())
                 .padding(.top, 12)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Cardio fitness")
+        .accessibilityValue(Text(glanceAccessibilityValue(value: value, level: level)))
+    }
+
+    /// One spoken summary of the watch glance for VoiceOver.
+    private func glanceAccessibilityValue(value: Double, level: FitnessLevel) -> String {
+        let reading = value.formatted(.number.precision(.fractionLength(1)))
+        return "\(reading) VO₂ Max, \(level.name), \(level.accessibilityRank)"
     }
 
     /// The design's conic edge ring as a rounded-rect stroke: five 50° segments
@@ -74,6 +83,7 @@ struct ContentView: View {
                 .padding(w * 0.036)
         }
         .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 
     private func ringStops(active: Int) -> [Gradient.Stop] {

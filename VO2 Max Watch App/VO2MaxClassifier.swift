@@ -47,6 +47,11 @@ enum FitnessLevel: Int, CaseIterable, Identifiable, Comparable {
         case .high: return "High"
         }
     }
+
+    /// Spoken position for VoiceOver, e.g. "level 4 of 5".
+    var accessibilityRank: String {
+        "level \(rawValue + 1) of \(FitnessLevel.allCases.count)"
+    }
 }
 
 /// The four boundaries (mL/kg/min) splitting an age/sex group into five levels.

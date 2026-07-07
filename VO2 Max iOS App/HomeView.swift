@@ -58,6 +58,7 @@ struct HomeView: View {
         HStack {
             HStack(spacing: 10) {
                 VoloMark(size: 24)
+                    .accessibilityHidden(true)
                 Text("VOLO")
                     .font(.system(size: 12, weight: .semibold))
                     .tracking(12 * 0.32)
@@ -71,6 +72,7 @@ struct HomeView: View {
                     .overlay(Circle().strokeBorder(Theme.white(0.12), lineWidth: 1))
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Profile")
         }
     }
 
@@ -85,6 +87,7 @@ struct HomeView: View {
                 .foregroundStyle(Theme.label(0.55))
         }
         .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
     private var updatedText: String {
@@ -101,6 +104,7 @@ struct HomeView: View {
             Circle()
                 .fill(Theme.accent)
                 .frame(width: 7, height: 7)
+                .accessibilityHidden(true)
             Text(level?.name ?? "")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.accent)
@@ -117,6 +121,7 @@ struct HomeView: View {
                 Image(systemName: delta >= 0 ? "arrow.up" : "arrow.down")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
                 Text("\(delta >= 0 ? "Up" : "Down") \(abs(delta), format: .number.precision(.fractionLength(1))) over 6 months")
                     .font(.system(size: 15))
                     .monospacedDigit()
@@ -172,6 +177,7 @@ struct HomeView: View {
                     .frame(width: 38, height: 38)
                     .background(Theme.accent.opacity(0.15),
                                 in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.system(size: 16, weight: .semibold))
@@ -185,6 +191,7 @@ struct HomeView: View {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.label(0.35))
+                    .accessibilityHidden(true)
             }
             .padding(.vertical, 16)
             .padding(.horizontal, 18)
@@ -202,10 +209,12 @@ struct HomeView: View {
         HStack(spacing: 8) {
             Image(systemName: "heart.fill")
                 .font(.system(size: 12))
+                .accessibilityHidden(true)
             Text("Synced from Apple Health")
                 .font(.system(size: 13))
         }
         .foregroundStyle(Theme.label(0.32))
         .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 }

@@ -19,6 +19,15 @@ struct HistoryView: View {
             case .all: return nil
             }
         }
+
+        /// Spoken form of the range for VoiceOver ("6M" reads poorly).
+        var spokenLabel: String {
+            switch self {
+            case .sixMonths: return "6 months"
+            case .oneYear: return "1 year"
+            case .all: return "All time"
+            }
+        }
     }
 
     @State private var range: HistoryRange = .sixMonths
@@ -105,6 +114,8 @@ struct HistoryView: View {
                                 .padding(.vertical, 8)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(item.spokenLabel)
+                        .accessibilityAddTraits(item == range ? [.isSelected] : [])
                     }
                 }
             }
@@ -133,6 +144,7 @@ struct HistoryView: View {
             HStack(spacing: 6) {
                 Image(systemName: delta >= 0 ? "arrow.up" : "arrow.down")
                     .font(.system(size: 11, weight: .semibold))
+                    .accessibilityHidden(true)
                 Text("\(delta >= 0 ? "+" : "−")\(abs(delta), format: .number.precision(.fractionLength(1)))")
                     .font(.system(size: 14, weight: .semibold))
                     .monospacedDigit()
@@ -142,6 +154,8 @@ struct HistoryView: View {
             }
             .foregroundStyle(Theme.accent)
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Current reading")
     }
 
     // MARK: - Chart
@@ -181,6 +195,9 @@ struct HistoryView: View {
                 }
             }
             .aspectRatio(328.0 / 152.0, contentMode: .fit)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("VO₂ Max trend over \(range.spokenLabel)")
+            .accessibilityValue(Text(chartAccessibilitySummary))
 
             HStack {
                 ForEach(Array(axisLabels.enumerated()), id: \.offset) { item in
@@ -192,7 +209,20 @@ struct HistoryView: View {
                 }
             }
             .padding(.horizontal, 2)
+            .accessibilityHidden(true)
         }
+    }
+
+    /// Spoken summary of the trend line for VoiceOver: the start and end values
+    /// plus the range's low and high.
+    private var chartAccessibilitySummary: String {
+        let values = points.map(\.value)
+        guard let first = values.first, let last = values.last,
+              let low = values.min(), let high = values.max() else {
+            return "No data"
+        }
+        func f(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(1))) }
+        return "From \(f(first)) to \(f(last)). Low \(f(low)), high \(f(high))."
     }
 
     private func chartPoints(width: CGFloat, top: CGFloat, bottom: CGFloat, pad: CGFloat) -> [CGPoint] {
@@ -247,5 +277,6 @@ struct HistoryView: View {
         .padding(.vertical, 14)
         .padding(.horizontal, 16)
         .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
     }
 }
