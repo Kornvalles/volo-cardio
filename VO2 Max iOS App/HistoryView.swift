@@ -31,6 +31,9 @@ struct HistoryView: View {
     }
 
     @State private var range: HistoryRange = .sixMonths
+    /// Index of the point the finger is currently resting on while scrubbing the
+    /// chart, or `nil` when not scrubbing.
+    @State private var scrubIndex: Int?
 
     var showBack: Bool = false
     var onBack: () -> Void = {}
@@ -86,6 +89,7 @@ struct HistoryView: View {
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .scrollIndicators(.hidden)
+        .onChange(of: range) { scrubIndex = nil }
     }
 
     // MARK: - Segmented control
@@ -169,6 +173,7 @@ struct HistoryView: View {
                 let top = h * (16.0 / 152.0)
                 let pad = w * (6.0 / 328.0)
                 let pts = chartPoints(width: w, top: top, bottom: baseline, pad: pad)
+                let active = scrubIndex.flatMap { i in pts.indices.contains(i) ? i : nil }
 
                 ZStack {
                     Path { p in
@@ -185,7 +190,25 @@ struct HistoryView: View {
                         .stroke(Theme.accent,
                                 style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
 
-                    if let last = pts.last {
+                    // Scrubbing crosshair: a vertical guide plus a highlighted dot
+                    // tracking the finger, and a readout pill above it.
+                    if let i = active {
+                        let point = pts[i]
+                        Path { p in
+                            p.move(to: CGPoint(x: point.x, y: top))
+                            p.addLine(to: CGPoint(x: point.x, y: baseline))
+                        }
+                        .stroke(Theme.white(0.22), lineWidth: 1)
+
+                        Circle()
+                            .fill(Theme.accent)
+                            .frame(width: 12, height: 12)
+                            .overlay(Circle().stroke(.black, lineWidth: 2.5))
+                            .position(point)
+
+                        scrubReadout(index: i)
+                            .position(x: min(max(point.x, 42), w - 42), y: max(top - 4, 12))
+                    } else if let last = pts.last {
                         Circle()
                             .fill(Theme.accent)
                             .frame(width: 10, height: 10)
@@ -193,6 +216,18 @@ struct HistoryView: View {
                             .position(last)
                     }
                 }
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            guard !pts.isEmpty else { return }
+                            let nearest = pts.indices.min(by: {
+                                abs(pts[$0].x - value.location.x) < abs(pts[$1].x - value.location.x)
+                            })
+                            scrubIndex = nearest
+                        }
+                        .onEnded { _ in scrubIndex = nil }
+                )
             }
             .aspectRatio(328.0 / 152.0, contentMode: .fit)
             .accessibilityElement(children: .ignore)
@@ -211,6 +246,25 @@ struct HistoryView: View {
             .padding(.horizontal, 2)
             .accessibilityHidden(true)
         }
+    }
+
+    /// Floating pill showing the value and date of the scrubbed point.
+    private func scrubReadout(index: Int) -> some View {
+        let point = points[index]
+        return VStack(spacing: 1) {
+            Text(point.value, format: .number.precision(.fractionLength(1)))
+                .font(.system(size: 15, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+            Text(point.date, format: .dateTime.month(.abbreviated).year())
+                .font(.system(size: 11))
+                .monospacedDigit()
+                .foregroundStyle(Theme.label(0.55))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Theme.white(0.10), in: RoundedRectangle(cornerRadius: 10))
+        .fixedSize()
     }
 
     /// Spoken summary of the trend line for VoiceOver: the start and end values
