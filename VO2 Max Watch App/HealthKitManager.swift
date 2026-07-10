@@ -37,6 +37,13 @@ final class HealthKitManager: ObservableObject {
             loadMockData()
             return
         }
+        // Prototype aid: "-noisyMock 1" loads irregular, spiked, gappy raw samples —
+        // the kind HealthKit really produces — to exercise VO2MaxHistory.normalize.
+        // Combine with "-normalizeHistory 1" on the Trends screen to see the cleanup.
+        if UserDefaults.standard.bool(forKey: "noisyMock") {
+            loadNoisyMockData()
+            return
+        }
         #endif
         guard HKHealthStore.isHealthDataAvailable() else {
             DispatchQueue.main.async {
@@ -108,6 +115,38 @@ final class HealthKitManager: ObservableObject {
         }
         latestVO2Max = 48.2
         latestSampleDate = Date()
+        age = 34
+        biologicalSex = .male
+        authorizationRequested = true
+    }
+
+    /// Realistic *raw* HealthKit-style history: irregular spacing, sensor jitter,
+    /// two outlier spikes (an implausible 38.4 and 53.1 from bad workout reads),
+    /// and a ~3-month gap with no outdoor workouts. Feed this through
+    /// `VO2MaxHistory.normalize` (via "-normalizeHistory 1") to see it cleaned up.
+    /// The readings are hardcoded; sample dates are offset back from launch time,
+    /// so the shape is fixed each run but absolute timestamps track "now".
+    private func loadNoisyMockData() {
+        let calendar = Calendar.current
+        let now = Date()   // one reference instant for the whole series
+        // (days ago, reading). Underlying trend ~43 → ~48 buried in noise.
+        let raw: [(Int, Double)] = [
+            (545, 43.2), (531, 42.6), (517, 44.1), (498, 43.5), (486, 38.4), // ← low spike
+            (470, 44.0), (455, 44.9), (441, 44.3), (420, 45.2), (405, 45.8),
+            (392, 44.7), (378, 46.0), (360, 45.5), (349, 46.4), (331, 45.9),
+            // ~3-month gap here (no outdoor workouts logged)
+            (232, 46.8), (219, 53.1), (205, 46.5), (190, 47.2), (176, 46.9), // ← high spike
+            (161, 47.6), (147, 47.1), (133, 48.0), (118, 47.4), (104, 48.3),
+            (89, 47.9), (72, 48.6), (58, 48.1), (41, 48.8), (23, 48.2), (6, 48.5),
+        ]
+        history = raw.map { daysAgo, value in
+            let date = calendar.date(byAdding: .day, value: -daysAgo, to: now) ?? now
+            return VO2MaxPoint(date: date, value: value)
+        }
+        latestVO2Max = raw.last?.1
+        // Match the actual last sample (~6 days ago), not "now" — otherwise
+        // "last synced" UI misrepresents the mock.
+        latestSampleDate = history.last?.date
         age = 34
         biologicalSex = .male
         authorizationRequested = true

@@ -38,10 +38,53 @@ struct HistoryView: View {
     var showBack: Bool = false
     var onBack: () -> Void = {}
 
+    /// Prototype toggle: launch with `-normalizeHistory 1` to feed the chart and
+    /// stats through the deterministic `VO2MaxHistory` normalizer instead of the
+    /// raw HealthKit samples. Off by default so the shipped design is untouched.
+    private var normalizeHistory: Bool {
+        UserDefaults.standard.bool(forKey: "normalizeHistory")
+    }
+
+    /// Memoizes the (O(n log n)) normalized full history. `points` is read
+    /// several times per render pass, so recomputing each time would repeat the
+    /// work; this caches the result and only rebuilds it when the underlying
+    /// history actually changes. Mutating a reference held in `@State` (rather
+    /// than an observed value) is a safe view-local cache — it neither triggers
+    /// a re-render nor the "modifying state during update" warning.
+    private final class NormalizeCache { var signature = 0; var points: [VO2MaxPoint] = [] }
+    @State private var normalizeCache = NormalizeCache()
+
+    /// Change-signal for the history. Hashes every point's date and value so a
+    /// mid-series edit or a corrected reading (not just an append) invalidates
+    /// the cache — count/endpoints alone could miss those. O(n), but only the
+    /// (heavier) normalize it guards is skipped on a cache hit.
+    private var historySignature: Int {
+        var hasher = Hasher()
+        for point in health.history {
+            hasher.combine(point.date)
+            hasher.combine(point.value)
+        }
+        return hasher.finalize()
+    }
+
+    /// Full history, normalized when the toggle is on, memoized across reads.
+    private var sourceHistory: [VO2MaxPoint] {
+        guard normalizeHistory else { return health.history }
+        let signature = historySignature
+        if normalizeCache.signature != signature {
+            normalizeCache.signature = signature
+            normalizeCache.points = VO2MaxHistory.normalize(health.history)
+        }
+        return normalizeCache.points
+    }
+
     private var points: [VO2MaxPoint] {
-        guard let months = range.months else { return health.history }
+        // Normalize over the *full* history first so the outlier and smoothing
+        // windows have context, then trim to the selected range.
+        let source = sourceHistory
+        guard let months = range.months else { return source }
         let cutoff = Calendar.current.date(byAdding: .month, value: -months, to: Date()) ?? Date()
-        return health.history.filter { $0.date >= cutoff }
+        return source.filter { $0.date >= cutoff }
     }
 
     var body: some View {
@@ -74,6 +117,12 @@ struct HistoryView: View {
 
                     statCards
                         .padding(.top, 30)
+
+                    if let facts = InsightFacts.make(points: points, rangeLabel: range.spokenLabel,
+                                                     sex: health.biologicalSex, age: health.age) {
+                        TrendInsightView(facts: facts)
+                            .padding(.top, 12)
+                    }
                 } else {
                     Text("Not enough history yet — VO₂ Max readings appear after outdoor workouts tracked with Apple Watch.")
                         .font(.volo(15))

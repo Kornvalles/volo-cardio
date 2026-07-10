@@ -6,6 +6,19 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
 
+# Pin the project's LastUpgradeCheck so regeneration doesn't downgrade it to
+# XcodeGen's default (1430) and trigger Xcode upgrade prompts / setting churn.
+attributes:
+  LastUpgradeCheck: "2700"
+
+# Project-level build settings. Kept explicit so regeneration doesn't drop the
+# Xcode defaults that were previously baked into the .pbxproj.
+settings:
+  base:
+    DEAD_CODE_STRIPPING: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    STRING_CATALOG_GENERATE_SYMBOLS: YES
+
 targets:
   VO2MaxPhoneApp:
     name: "VO2 Max"
@@ -15,11 +28,20 @@ targets:
       - path: "VO2 Max iOS App"
       - path: "VO2 Max Watch App/VO2MaxClassifier.swift"
       - path: "VO2 Max Watch App/HealthKitManager.swift"
+      - path: "VO2 Max Watch App/VO2MaxHistory.swift"
       - path: "VO2 Max Watch App/Theme.swift"
       - path: "VO2 Max Watch App/Subscription.swift"
     dependencies:
       - target: "VO2 Max Watch App"
         embed: true
+      # iOS 26 framework; app deploys to iOS 17, so weak-link it (the insight
+      # feature is gated at runtime via SystemLanguageModel availability, and in
+      # source via `#if canImport(FoundationModels)`). NOTE: this SDK dependency
+      # requires building with Xcode 26+ / the iOS 26 SDK, which ships the
+      # framework. Building on an older Xcode would fail to link — the project
+      # already targets the iOS 26 SDK for this feature, so Xcode 26 is required.
+      - sdk: FoundationModels.framework
+        weak: true
     info:
       path: "VO2 Max iOS App/Info.plist"
       properties:
