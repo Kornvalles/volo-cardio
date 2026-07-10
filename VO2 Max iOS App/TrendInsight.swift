@@ -225,15 +225,26 @@ final class InsightEngine: ObservableObject {
     /// deterministically). Pass `forceRegenerate` to bypass both the no-op guard
     /// and the cache and request a fresh model phrasing.
     func load(_ facts: InsightFacts, cachingEnabled: Bool = false, forceRegenerate: Bool = false) {
+        let modeChanged = cachingEnabled != self.cachingEnabled
         self.cachingEnabled = cachingEnabled
-        if !forceRegenerate {
-            guard lastBrief != facts.brief else { return }
+        refreshModelAvailability()
+
+        // A pure toggle flip on the same facts: don't re-run the model (the shown
+        // insight is still valid for this data). If caching was just turned on and
+        // we have a stored result, adopt it; otherwise keep what's displayed.
+        if !forceRegenerate, lastBrief == facts.brief {
+            guard modeChanged else { return }
+            if cachingEnabled, let cached = InsightCache.lookup(facts.brief) {
+                usingModel = true
+                state = .ready(headline: cached.headline, detail: cached.detail)
+            }
+            return
         }
+
         lastBrief = facts.brief
         currentToken += 1
         let token = currentToken
         generationTask?.cancel()   // supersede any in-flight generation
-        refreshModelAvailability()
 
         // Serve a persisted (model-generated) insight immediately — no re-run.
         if cachingEnabled, !forceRegenerate, let cached = InsightCache.lookup(facts.brief) {
@@ -251,7 +262,6 @@ final class InsightEngine: ObservableObject {
             return
         }
         #endif
-        usingModel = false
         applyFallback(facts)
     }
 
@@ -266,6 +276,7 @@ final class InsightEngine: ObservableObject {
     }
 
     private func applyFallback(_ facts: InsightFacts) {
+        usingModel = false   // template output — no "· on-device" tag
         let f = TrendInsightFallback.phrasing(facts)
         state = .ready(headline: f.headline, detail: f.detail)
     }
@@ -304,8 +315,10 @@ final class InsightEngine: ObservableObject {
             // Guardrails tripped, model unloaded mid-flight, etc. — degrade cleanly.
             applyFallback(facts)
         }
-        // Only the current generation clears the spinner.
-        if token == currentToken { usingModel = false }
+        // On success `usingModel` stays true — the shown insight is on-device
+        // output (fresh or cached), so the "· on-device" tag is consistent. The
+        // spinner is driven by `state`, not this flag, and `applyFallback` clears
+        // it when we degrade.
     }
     #endif
 }

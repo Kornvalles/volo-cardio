@@ -324,6 +324,7 @@ struct ProfileView: View {
                 set: { newValue in profile.cacheInsights = newValue }))
                 .labelsHidden()
                 .tint(Theme.accent)
+                .accessibilityLabel("Remember AI insights")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 15)
