@@ -54,12 +54,16 @@ struct HistoryView: View {
     private final class NormalizeCache { var signature = 0; var points: [VO2MaxPoint] = [] }
     @State private var normalizeCache = NormalizeCache()
 
-    /// Cheap change-signal for the history: count plus the first/last dates.
+    /// Change-signal for the history. Hashes every point's date and value so a
+    /// mid-series edit or a corrected reading (not just an append) invalidates
+    /// the cache — count/endpoints alone could miss those. O(n), but only the
+    /// (heavier) normalize it guards is skipped on a cache hit.
     private var historySignature: Int {
         var hasher = Hasher()
-        hasher.combine(health.history.count)
-        hasher.combine(health.history.first?.date)
-        hasher.combine(health.history.last?.date)
+        for point in health.history {
+            hasher.combine(point.date)
+            hasher.combine(point.value)
+        }
         return hasher.finalize()
     }
 

@@ -6,6 +6,11 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
 
+# Pin the project's LastUpgradeCheck so regeneration doesn't downgrade it to
+# XcodeGen's default (1430) and trigger Xcode upgrade prompts / setting churn.
+attributes:
+  LastUpgradeCheck: "2700"
+
 # Project-level build settings. Kept explicit so regeneration doesn't drop the
 # Xcode defaults that were previously baked into the .pbxproj.
 settings:

@@ -39,7 +39,10 @@ enum VO2MaxHistory {
     }
 
     /// Normalize a raw, possibly-unsorted history into a clean monthly series.
-    /// Returns the input unchanged when there are fewer than two points.
+    /// When fewer than two points remain after sorting and collapsing duplicate
+    /// timestamps, that short series is returned as-is (no resample/smoothing) —
+    /// so a lone reading, or several readings all at one instant, comes back
+    /// sorted and de-duplicated but otherwise untouched.
     static func normalize(_ raw: [VO2MaxPoint],
                           options: Options = .default,
                           calendar: Calendar = .current) -> [VO2MaxPoint] {
