@@ -6,6 +6,14 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
 
+# Project-level build settings. Kept explicit so regeneration doesn't drop the
+# Xcode defaults that were previously baked into the .pbxproj.
+settings:
+  base:
+    DEAD_CODE_STRIPPING: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    STRING_CATALOG_GENERATE_SYMBOLS: YES
+
 targets:
   VO2MaxPhoneApp:
     name: "VO2 Max"

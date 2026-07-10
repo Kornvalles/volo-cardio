@@ -108,6 +108,14 @@ private let headlineStopWords: Set<String> = [
 /// clause, cap it at four words, and trim trailing filler.
 @available(iOS 26, *)
 func clampHeadline(_ s: String) -> String {
+    let punct = CharacterSet(charactersIn: ".,!?;:\"'()")
+    func words(in text: String) -> [String] {
+        text.split(whereSeparator: { $0.isWhitespace })   // any whitespace, incl. tabs/newlines
+            .map { $0.trimmingCharacters(in: punct) }
+            .filter { !$0.isEmpty }
+    }
+
+    // Prefer the model's leading clause (up to the first dash/period).
     let boundaries = CharacterSet(charactersIn: "—–-.,!?;:\n")
     let head: String
     if let idx = s.unicodeScalars.firstIndex(where: { boundaries.contains($0) }) {
@@ -115,16 +123,18 @@ func clampHeadline(_ s: String) -> String {
     } else {
         head = s
     }
-    let punct = CharacterSet(charactersIn: ".,!?;:\"'()")
-    var words = head
-        .split(whereSeparator: { $0 == " " })
-        .map { $0.trimmingCharacters(in: punct) }
-        .filter { !$0.isEmpty }
-    words = Array(words.prefix(4))
-    while words.count > 2, let last = words.last, headlineStopWords.contains(last.lowercased()) {
-        words.removeLast()
+
+    // If the clause is too short to satisfy the 2-word minimum, fall back to the
+    // whole string before clamping.
+    var w = words(in: head)
+    if w.count < 2 { w = words(in: s) }
+    w = Array(w.prefix(4))
+    while w.count > 2, let last = w.last, headlineStopWords.contains(last.lowercased()) {
+        w.removeLast()
     }
-    return words.isEmpty ? "Your trend" : words.joined(separator: " ")
+    // Hard-guarantee the 2–4 word contract; a degenerate 0–1 word result (model
+    // returned almost nothing) becomes a safe two-word default.
+    return w.count >= 2 ? w.joined(separator: " ") : "Your trend"
 }
 #endif
 
@@ -143,18 +153,25 @@ final class InsightEngine: ObservableObject {
     /// True while the on-device model is generating (drives the "thinking" hint).
     @Published private(set) var usingModel = false
 
+    /// The brief of the most recent request; also the "is this still current?"
+    /// token. Every async state write is gated on matching it, so a stale
+    /// generation (e.g. from a quick range switch) can never overwrite a newer
+    /// one. Updated on the main actor, read on the main actor — no data race.
     private var lastBrief: String?
+    private var generationTask: Task<Void, Never>?
 
     /// Produce an insight for `facts`. No-op if the facts are unchanged.
     func load(_ facts: InsightFacts) {
         guard lastBrief != facts.brief else { return }
         lastBrief = facts.brief
+        generationTask?.cancel()   // supersede any in-flight generation
 
         #if canImport(FoundationModels)
         if #available(iOS 26, *), case .available = SystemLanguageModel.default.availability {
             state = .loading
             usingModel = true
-            Task { await generate(facts) }
+            let brief = facts.brief
+            generationTask = Task { await generate(facts, brief: brief) }
             return
         }
         #endif
@@ -169,7 +186,7 @@ final class InsightEngine: ObservableObject {
 
     #if canImport(FoundationModels)
     @available(iOS 26, *)
-    private func generate(_ facts: InsightFacts) async {
+    private func generate(_ facts: InsightFacts, brief: String) async {
         let session = LanguageModelSession {
             """
             You are a concise, encouraging fitness coach inside a VO2 max app.
@@ -179,19 +196,24 @@ final class InsightEngine: ObservableObject {
             fitness level over reciting digits. Stay positive and specific.
             """
         }
-        defer { usingModel = false }
         do {
             let result = try await session.respond(
-                to: Prompt(facts.brief),
+                to: Prompt(brief),
                 generating: GeneratedTrendInsight.self,
                 includeSchemaInPrompt: false,
                 options: GenerationOptions(temperature: 0.4))
+            // Bail if a newer request has since superseded this one — it owns
+            // `state`/`usingModel` now.
+            guard brief == lastBrief else { return }
             state = .ready(headline: clampHeadline(result.content.headline),
                            detail: result.content.detail)
         } catch {
+            guard brief == lastBrief else { return }
             // Guardrails tripped, model unloaded mid-flight, etc. — degrade cleanly.
             applyFallback(facts)
         }
+        // Only the current generation clears the spinner.
+        if brief == lastBrief { usingModel = false }
     }
     #endif
 }

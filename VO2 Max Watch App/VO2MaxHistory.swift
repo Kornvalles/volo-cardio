@@ -27,8 +27,9 @@ enum VO2MaxHistory {
         /// it is treated as an outlier and pulled back. Lower = more aggressive.
         /// Set to `.infinity` to disable outlier rejection.
         var hampelThreshold: Double = 3.0
-        /// Symmetric weighted moving-average kernel applied over the monthly grid.
-        /// `[1, 2, 1]` is a gentle default; `[1]` disables smoothing.
+        /// Symmetric, odd-length weighted moving-average kernel applied over the
+        /// monthly grid. `[1, 2, 1]` is a gentle default; `[1]` disables
+        /// smoothing. Even-length kernels are ignored (no defined center).
         var smoothingKernel: [Double] = [1, 2, 1]
 
         static let `default` = Options()
@@ -158,12 +159,15 @@ enum VO2MaxHistory {
 
     // MARK: - Stage 5 — weighted moving-average smoothing
 
-    /// Convolve the series with a symmetric kernel, clamping at the edges so the
-    /// endpoints stay anchored. Softens residual month-to-month jitter without
-    /// shifting the overall trend.
+    /// Convolve the series with a symmetric, odd-length kernel, clamping at the
+    /// edges so the endpoints stay anchored. Softens residual month-to-month
+    /// jitter without shifting the overall trend. Even-length kernels have no
+    /// well-defined center (`radius` would mis-center the window), so they are
+    /// rejected and the series is returned unchanged.
     private static func smooth(_ pts: [VO2MaxPoint], kernel: [Double]) -> [VO2MaxPoint] {
         let weightSum = kernel.reduce(0, +)
-        guard kernel.count > 1, weightSum > 0, pts.count >= kernel.count else { return pts }
+        guard kernel.count > 1, kernel.count % 2 == 1, weightSum > 0,
+              pts.count >= kernel.count else { return pts }
         let radius = kernel.count / 2
         let values = pts.map(\.value)
         let n = values.count

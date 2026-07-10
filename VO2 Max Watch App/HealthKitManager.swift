@@ -106,7 +106,9 @@ final class HealthKitManager: ObservableObject {
             return VO2MaxPoint(date: date, value: value)
         }
         latestVO2Max = raw.last?.1
-        latestSampleDate = Date()
+        // Match the actual last sample (~6 days ago), not "now" — otherwise
+        // "last synced" UI misrepresents the mock.
+        latestSampleDate = history.last?.date
         age = 34
         biologicalSex = .male
         authorizationRequested = true
