@@ -53,13 +53,13 @@ struct HistoryView: View {
                 }
 
                 Text("History")
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.volo(28, weight: .bold))
                     .tracking(28 * -0.02)
                     .foregroundStyle(.white)
                     .padding(.bottom, 4)
 
                 Text("Your VO₂ Max over time")
-                    .font(.system(size: 15))
+                    .font(.volo(15))
                     .foregroundStyle(Theme.label(0.55))
                     .padding(.bottom, 22)
 
@@ -76,7 +76,7 @@ struct HistoryView: View {
                         .padding(.top, 30)
                 } else {
                     Text("Not enough history yet — VO₂ Max readings appear after outdoor workouts tracked with Apple Watch.")
-                        .font(.system(size: 15))
+                        .font(.volo(15))
                         .lineSpacing(15 * 0.5)
                         .foregroundStyle(Theme.label(0.55))
                         .fixedSize(horizontal: false, vertical: true)
@@ -89,7 +89,10 @@ struct HistoryView: View {
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .scrollIndicators(.hidden)
+        .refreshable { await health.refresh() }
         .onChange(of: range) { scrubIndex = nil }
+        .sensoryFeedback(trigger: scrubIndex) { _, new in new != nil ? .selection : nil }
+        .sensoryFeedback(.selection, trigger: range)
     }
 
     // MARK: - Segmented control
@@ -112,7 +115,7 @@ struct HistoryView: View {
                             }
                         } label: {
                             Text(item.rawValue)
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.volo(14, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 8)
@@ -137,24 +140,24 @@ struct HistoryView: View {
         return VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(last, format: .number.precision(.fractionLength(1)))
-                    .font(.system(size: 46, weight: .semibold))
+                    .font(.volo(46, weight: .semibold))
                     .tracking(46 * -0.02)
                     .monospacedDigit()
                     .foregroundStyle(.white)
                 Text("ml/kg·min")
-                    .font(.system(size: 15))
+                    .font(.volo(15))
                     .foregroundStyle(Theme.label(0.5))
             }
             HStack(spacing: 6) {
                 Image(systemName: delta >= 0 ? "arrow.up" : "arrow.down")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.volo(11, weight: .semibold))
                     .accessibilityHidden(true)
                 Text("\(delta >= 0 ? "+" : "−")\(abs(delta), format: .number.precision(.fractionLength(1)))")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.volo(14, weight: .semibold))
                     .monospacedDigit()
                 Text("this range")
-                    .font(.system(size: 14))
-                    .foregroundStyle(Theme.label(0.45))
+                    .font(.volo(14))
+                    .foregroundStyle(Theme.label(0.55))
             }
             .foregroundStyle(Theme.accent)
         }
@@ -238,9 +241,9 @@ struct HistoryView: View {
                 ForEach(Array(axisLabels.enumerated()), id: \.offset) { item in
                     if item.offset > 0 { Spacer() }
                     Text(item.element)
-                        .font(.system(size: 12))
+                        .font(.volo(12))
                         .monospacedDigit()
-                        .foregroundStyle(Theme.label(0.4))
+                        .foregroundStyle(Theme.label(0.55))
                 }
             }
             .padding(.horizontal, 2)
@@ -253,11 +256,11 @@ struct HistoryView: View {
         let point = points[index]
         return VStack(spacing: 1) {
             Text(point.value, format: .number.precision(.fractionLength(1)))
-                .font(.system(size: 15, weight: .semibold))
+                .font(.volo(15, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(.white)
             Text(point.date, format: .dateTime.month(.abbreviated).year())
-                .font(.system(size: 11))
+                .font(.volo(11))
                 .monospacedDigit()
                 .foregroundStyle(Theme.label(0.55))
         }
@@ -319,11 +322,11 @@ struct HistoryView: View {
     private func statCard(title: String, value: Double) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(size: 12))
+                .font(.volo(12))
                 .tracking(12 * 0.06)
-                .foregroundStyle(Theme.label(0.45))
+                .foregroundStyle(Theme.label(0.55))
             Text(value, format: .number.precision(.fractionLength(1)))
-                .font(.system(size: 22, weight: .semibold))
+                .font(.volo(22, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(.white)
         }

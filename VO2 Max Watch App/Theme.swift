@@ -1,4 +1,59 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
+
+extension Font {
+    /// A design-spec point size that scales with the reader's Dynamic Type
+    /// setting. On iOS the size runs through `UIFontMetrics` so the whole UI
+    /// grows together; on watchOS (no `UIFontMetrics`) it falls back to the fixed
+    /// size the tightly-packed glance is tuned for.
+    static func volo(_ size: CGFloat, weight: Font.Weight = .regular,
+                     relativeTo style: Font.TextStyle = .body) -> Font {
+        #if canImport(UIKit)
+        let base = UIFont.systemFont(ofSize: size, weight: weight.uiKit)
+        return Font(UIFontMetrics(forTextStyle: style.uiKit).scaledFont(for: base))
+        #else
+        return .system(size: size, weight: weight)
+        #endif
+    }
+}
+
+#if canImport(UIKit)
+private extension Font.Weight {
+    var uiKit: UIFont.Weight {
+        switch self {
+        case .ultraLight: return .ultraLight
+        case .thin: return .thin
+        case .light: return .light
+        case .medium: return .medium
+        case .semibold: return .semibold
+        case .bold: return .bold
+        case .heavy: return .heavy
+        case .black: return .black
+        default: return .regular
+        }
+    }
+}
+
+private extension Font.TextStyle {
+    var uiKit: UIFont.TextStyle {
+        switch self {
+        case .largeTitle: return .largeTitle
+        case .title: return .title1
+        case .title2: return .title2
+        case .title3: return .title3
+        case .headline: return .headline
+        case .subheadline: return .subheadline
+        case .callout: return .callout
+        case .footnote: return .footnote
+        case .caption: return .caption1
+        case .caption2: return .caption2
+        default: return .body
+        }
+    }
+}
+#endif
 
 /// Design tokens from the Volo design canvas ("VO2 Max.dc.html").
 /// One accent color everywhere; pure black surfaces; SF Pro type.

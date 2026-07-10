@@ -32,6 +32,9 @@ struct PhoneRootView: View {
         }
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
+        // Honor larger accessibility text sizes, but cap the very largest so the
+        // fixed-size ring and chart graphics don't overflow their frames.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private var tabbed: some View {
@@ -119,20 +122,20 @@ private struct HealthGateView: View {
         VStack(spacing: 12) {
             if let error = health.authorizationError {
                 Text(error)
-                    .font(.system(size: 15))
+                    .font(.volo(15))
                     .foregroundStyle(Theme.label(0.6))
                     .multilineTextAlignment(.center)
             } else if health.authorizationRequested || timedOut {
                 Text("No reading yet")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.volo(17, weight: .semibold))
                     .foregroundStyle(.white)
                 Text("Take an outdoor walk, run, or hike with your Apple Watch to generate a Cardio Fitness estimate.")
-                    .font(.system(size: 15))
+                    .font(.volo(15))
                     .foregroundStyle(Theme.label(0.55))
                     .multilineTextAlignment(.center)
                 Text("Already have data? Make sure Volo can read Cardio Fitness in Settings › Health › Data Access & Devices.")
-                    .font(.system(size: 13))
-                    .foregroundStyle(Theme.label(0.4))
+                    .font(.volo(13))
+                    .foregroundStyle(Theme.label(0.55))
                     .multilineTextAlignment(.center)
                     .padding(.top, 4)
                 Button {
@@ -141,7 +144,7 @@ private struct HealthGateView: View {
                     }
                 } label: {
                     Text("Open Settings")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.volo(15, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                 }
                 .padding(.top, 8)
@@ -149,7 +152,7 @@ private struct HealthGateView: View {
                 ProgressView()
                     .tint(Theme.label(0.6))
                 Text("Reading Health data…")
-                    .font(.system(size: 15))
+                    .font(.volo(15))
                     .foregroundStyle(Theme.label(0.6))
             }
         }

@@ -50,6 +50,7 @@ struct HomeView: View {
             .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
+        .refreshable { await health.refresh() }
     }
 
     // MARK: - Header
@@ -60,7 +61,7 @@ struct HomeView: View {
                 VoloMark(size: 24)
                     .accessibilityHidden(true)
                 Text("VOLO")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.volo(12, weight: .semibold))
                     .tracking(12 * 0.32)
                     .foregroundStyle(Theme.white(0.42))
             }
@@ -79,11 +80,11 @@ struct HomeView: View {
     private var kicker: some View {
         VStack(spacing: 6) {
             Text("CARDIO FITNESS")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.volo(13, weight: .semibold))
                 .tracking(13 * 0.14)
-                .foregroundStyle(Theme.white(0.4))
+                .foregroundStyle(Theme.white(0.5))
             Text(updatedText)
-                .font(.system(size: 15))
+                .font(.volo(15))
                 .foregroundStyle(Theme.label(0.55))
         }
         .frame(maxWidth: .infinity)
@@ -106,7 +107,7 @@ struct HomeView: View {
                 .frame(width: 7, height: 7)
                 .accessibilityHidden(true)
             Text(level?.name ?? "")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.volo(15, weight: .semibold))
                 .foregroundStyle(Theme.accent)
         }
         .padding(.vertical, 9)
@@ -119,11 +120,11 @@ struct HomeView: View {
         if let delta = sixMonthDelta {
             HStack(spacing: 7) {
                 Image(systemName: delta >= 0 ? "arrow.up" : "arrow.down")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.volo(12, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .accessibilityHidden(true)
                 Text("\(delta >= 0 ? "Up" : "Down") \(abs(delta), format: .number.precision(.fractionLength(1))) over 6 months")
-                    .font(.system(size: 15))
+                    .font(.volo(15))
                     .monospacedDigit()
                     .foregroundStyle(Theme.label(0.6))
             }
@@ -180,17 +181,17 @@ struct HomeView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.volo(16, weight: .semibold))
                         .foregroundStyle(.white)
                     Text(subtitle)
-                        .font(.system(size: 13))
+                        .font(.volo(13))
                         .foregroundStyle(Theme.label(0.5))
-                        .lineLimit(1)
+                        .lineLimit(2)
                 }
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Theme.label(0.35))
+                    .font(.volo(13, weight: .semibold))
+                    .foregroundStyle(Theme.label(0.45))
                     .accessibilityHidden(true)
             }
             .padding(.vertical, 16)
@@ -208,12 +209,12 @@ struct HomeView: View {
     private var healthSource: some View {
         HStack(spacing: 8) {
             Image(systemName: "heart.fill")
-                .font(.system(size: 12))
+                .font(.volo(12))
                 .accessibilityHidden(true)
             Text("Synced from Apple Health")
-                .font(.system(size: 13))
+                .font(.volo(13))
         }
-        .foregroundStyle(Theme.label(0.32))
+        .foregroundStyle(Theme.label(0.5))
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }

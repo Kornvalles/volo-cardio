@@ -32,12 +32,12 @@ struct CategoryView: View {
                 }
 
                 Text("Your fitness level is")
-                    .font(.system(size: 15))
+                    .font(.volo(15))
                     .foregroundStyle(Theme.label(0.55))
                     .padding(.bottom, 4)
 
                 Text(level.name)
-                    .font(.system(size: 38, weight: .bold))
+                    .font(.volo(38, weight: .bold))
                     .tracking(38 * -0.02)
                     .foregroundStyle(.white)
                     .padding(.bottom, 6)
@@ -52,9 +52,9 @@ struct CategoryView: View {
                 }
 
                 Text("Ranges use Apple's age- and sex-adjusted Cardio Fitness thresholds. Change your profile from the Profile tab.")
-                    .font(.system(size: 13))
+                    .font(.volo(13))
                     .lineSpacing(13 * 0.5)
-                    .foregroundStyle(Theme.label(0.38))
+                    .foregroundStyle(Theme.label(0.5))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 26)
             }
@@ -63,6 +63,7 @@ struct CategoryView: View {
             .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
+        .refreshable { await health.refresh() }
     }
 
     private var description: some View {
@@ -74,7 +75,7 @@ struct CategoryView: View {
             .fontWeight(.semibold)
         text = text + Text(" reads as \(level.name.lowercased()).")
         return text
-            .font(.system(size: 15))
+            .font(.volo(15))
             .lineSpacing(15 * 0.5)
             .foregroundStyle(Theme.label(0.55))
             .fixedSize(horizontal: false, vertical: true)
@@ -85,7 +86,7 @@ struct CategoryView: View {
         let isActive = band.level == level
         HStack(spacing: 14) {
             Text(band.rangeLabel)
-                .font(.system(size: 13, weight: isActive ? .semibold : .regular))
+                .font(.volo(13, weight: isActive ? .semibold : .regular))
                 .monospacedDigit()
                 .foregroundStyle(isActive ? .white : Theme.label(0.5))
                 .frame(width: 52, alignment: .trailing)
@@ -93,10 +94,10 @@ struct CategoryView: View {
             if isActive {
                 HStack {
                     Text(band.level.name)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.volo(16, weight: .semibold))
                     Spacer()
                     Text("You · \(value, format: .number.precision(.fractionLength(1)))")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.volo(14, weight: .semibold))
                         .monospacedDigit()
                 }
                 .foregroundStyle(Theme.accent)
@@ -111,7 +112,7 @@ struct CategoryView: View {
             } else {
                 HStack {
                     Text(band.level.name)
-                        .font(.system(size: 15))
+                        .font(.volo(15))
                         .foregroundStyle(Theme.label(0.6))
                     Spacer()
                 }
