@@ -10,11 +10,17 @@ final class ProfileStore: ObservableObject {
     @Published var manualAge: Int { didSet { defaults.set(manualAge, forKey: Keys.manualAge) } }
     @Published var manualSexMale: Bool { didSet { defaults.set(manualSexMale, forKey: Keys.manualSexMale) } }
 
+    /// Experimental: when on, the Trends AI insight is cached (so it loads
+    /// instantly on revisit instead of re-running the on-device model) and gains
+    /// a "regenerate" control. Off by default. See `InsightEngine`.
+    @Published var cacheInsights: Bool { didSet { defaults.set(cacheInsights, forKey: Keys.cacheInsights) } }
+
     private let defaults: UserDefaults
     private enum Keys {
         static let useManual = "profile.useManual"
         static let manualAge = "profile.manualAge"
         static let manualSexMale = "profile.manualSexMale"
+        static let cacheInsights = "experimental.cacheInsights"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -23,6 +29,7 @@ final class ProfileStore: ObservableObject {
         let storedAge = defaults.integer(forKey: Keys.manualAge)
         self.manualAge = storedAge == 0 ? 42 : storedAge
         self.manualSexMale = defaults.object(forKey: Keys.manualSexMale) as? Bool ?? true
+        self.cacheInsights = defaults.bool(forKey: Keys.cacheInsights)   // default off
     }
 
     /// Age used for classification, honoring the manual override.

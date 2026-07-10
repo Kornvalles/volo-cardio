@@ -215,12 +215,17 @@ final class InsightEngine: ObservableObject {
     /// regenerate on the *same* brief) can never overwrite a newer one.
     private var currentToken = 0
     private var generationTask: Task<Void, Never>?
+    /// Whether the experimental cache-and-regenerate behavior is on (Profile
+    /// toggle). When off, insights are generated fresh every time and nothing is
+    /// persisted — the original always-generate behavior.
+    private var cachingEnabled = false
 
-    /// Produce an insight for `facts`. Serves a cached result instantly when one
-    /// exists; otherwise generates on-device (or falls back deterministically).
-    /// Pass `forceRegenerate` to bypass both the no-op guard and the cache and
-    /// request a fresh model phrasing.
-    func load(_ facts: InsightFacts, forceRegenerate: Bool = false) {
+    /// Produce an insight for `facts`. With caching on, serves a persisted result
+    /// instantly when one exists; otherwise generates on-device (or falls back
+    /// deterministically). Pass `forceRegenerate` to bypass both the no-op guard
+    /// and the cache and request a fresh model phrasing.
+    func load(_ facts: InsightFacts, cachingEnabled: Bool = false, forceRegenerate: Bool = false) {
+        self.cachingEnabled = cachingEnabled
         if !forceRegenerate {
             guard lastBrief != facts.brief else { return }
         }
@@ -231,7 +236,7 @@ final class InsightEngine: ObservableObject {
         refreshModelAvailability()
 
         // Serve a persisted (model-generated) insight immediately — no re-run.
-        if !forceRegenerate, let cached = InsightCache.lookup(facts.brief) {
+        if cachingEnabled, !forceRegenerate, let cached = InsightCache.lookup(facts.brief) {
             usingModel = true
             state = .ready(headline: cached.headline, detail: cached.detail)
             return
@@ -288,9 +293,12 @@ final class InsightEngine: ObservableObject {
             let headline = clampHeadline(result.content.headline)
             let detail = result.content.detail
             state = .ready(headline: headline, detail: detail)
-            // Persist so this brief never needs the model again (until regenerated).
-            InsightCache.store(CachedInsight(headline: headline, detail: detail, savedAt: Date()),
-                               for: brief)
+            // Persist so this brief never needs the model again (until regenerated)
+            // — only when the experimental cache is enabled.
+            if cachingEnabled {
+                InsightCache.store(CachedInsight(headline: headline, detail: detail, savedAt: Date()),
+                                   for: brief)
+            }
         } catch {
             guard token == currentToken else { return }
             // Guardrails tripped, model unloaded mid-flight, etc. — degrade cleanly.

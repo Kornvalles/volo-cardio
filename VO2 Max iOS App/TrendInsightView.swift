@@ -9,12 +9,16 @@ import SwiftUI
 /// the existing Average/Peak cards.
 struct TrendInsightView: View {
     let facts: InsightFacts
+    @EnvironmentObject private var profile: ProfileStore
     @StateObject private var engine = InsightEngine()
 
     private var isLoading: Bool {
         if case .loading = engine.state { return true }
         return false
     }
+
+    /// Experimental caching + regenerate (Profile → Experimental).
+    private var cachingEnabled: Bool { profile.cacheInsights }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -45,8 +49,9 @@ struct TrendInsightView: View {
         .padding(.horizontal, 16)
         .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 16))
         .animation(.easeOut(duration: 0.25), value: engine.state)
-        .onAppear { engine.load(facts) }
-        .onChange(of: facts) { engine.load(facts) }
+        .onAppear { engine.load(facts, cachingEnabled: cachingEnabled) }
+        .onChange(of: facts) { engine.load(facts, cachingEnabled: cachingEnabled) }
+        .onChange(of: cachingEnabled) { engine.load(facts, cachingEnabled: cachingEnabled, forceRegenerate: false) }
     }
 
     private var header: some View {
@@ -66,9 +71,10 @@ struct TrendInsightView: View {
                     .accessibilityHidden(true)
             }
 
-            // Regenerate: request a fresh model phrasing on demand. Only shown
-            // when on-device generation is possible (the fallback is fixed text).
-            if engine.isModelAvailable {
+            // Regenerate: request a fresh model phrasing on demand. Part of the
+            // experimental cache feature, so only shown when it's enabled and
+            // on-device generation is possible (the fallback is fixed text).
+            if cachingEnabled && engine.isModelAvailable {
                 Spacer(minLength: 8)
                 if isLoading {
                     ProgressView()
@@ -77,7 +83,7 @@ struct TrendInsightView: View {
                         .accessibilityHidden(true)
                 } else {
                     Button {
-                        engine.load(facts, forceRegenerate: true)
+                        engine.load(facts, cachingEnabled: cachingEnabled, forceRegenerate: true)
                     } label: {
                         Image(systemName: "arrow.clockwise")
                             .font(.system(size: 13, weight: .semibold))
