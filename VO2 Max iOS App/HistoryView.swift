@@ -45,10 +45,39 @@ struct HistoryView: View {
         UserDefaults.standard.bool(forKey: "normalizeHistory")
     }
 
+    /// Memoizes the (O(n log n)) normalized full history. `points` is read
+    /// several times per render pass, so recomputing each time would repeat the
+    /// work; this caches the result and only rebuilds it when the underlying
+    /// history actually changes. Mutating a reference held in `@State` (rather
+    /// than an observed value) is a safe view-local cache — it neither triggers
+    /// a re-render nor the "modifying state during update" warning.
+    private final class NormalizeCache { var signature = 0; var points: [VO2MaxPoint] = [] }
+    @State private var normalizeCache = NormalizeCache()
+
+    /// Cheap change-signal for the history: count plus the first/last dates.
+    private var historySignature: Int {
+        var hasher = Hasher()
+        hasher.combine(health.history.count)
+        hasher.combine(health.history.first?.date)
+        hasher.combine(health.history.last?.date)
+        return hasher.finalize()
+    }
+
+    /// Full history, normalized when the toggle is on, memoized across reads.
+    private var sourceHistory: [VO2MaxPoint] {
+        guard normalizeHistory else { return health.history }
+        let signature = historySignature
+        if normalizeCache.signature != signature {
+            normalizeCache.signature = signature
+            normalizeCache.points = VO2MaxHistory.normalize(health.history)
+        }
+        return normalizeCache.points
+    }
+
     private var points: [VO2MaxPoint] {
         // Normalize over the *full* history first so the outlier and smoothing
         // windows have context, then trim to the selected range.
-        let source = normalizeHistory ? VO2MaxHistory.normalize(health.history) : health.history
+        let source = sourceHistory
         guard let months = range.months else { return source }
         let cutoff = Calendar.current.date(byAdding: .month, value: -months, to: Date()) ?? Date()
         return source.filter { $0.date >= cutoff }

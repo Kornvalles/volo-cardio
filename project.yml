@@ -29,8 +29,12 @@ targets:
     dependencies:
       - target: "VO2 Max Watch App"
         embed: true
-      # iOS 26 framework; app deploys to iOS 17, so weak-link it. The insight
-      # feature is gated at runtime via SystemLanguageModel availability.
+      # iOS 26 framework; app deploys to iOS 17, so weak-link it (the insight
+      # feature is gated at runtime via SystemLanguageModel availability, and in
+      # source via `#if canImport(FoundationModels)`). NOTE: this SDK dependency
+      # requires building with Xcode 26+ / the iOS 26 SDK, which ships the
+      # framework. Building on an older Xcode would fail to link — the project
+      # already targets the iOS 26 SDK for this feature, so Xcode 26 is required.
       - sdk: FoundationModels.framework
         weak: true
     info:

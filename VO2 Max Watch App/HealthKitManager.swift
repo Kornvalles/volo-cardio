@@ -88,9 +88,11 @@ final class HealthKitManager: ObservableObject {
     /// two outlier spikes (an implausible 38.4 and 53.1 from bad workout reads),
     /// and a ~3-month gap with no outdoor workouts. Feed this through
     /// `VO2MaxHistory.normalize` (via "-normalizeHistory 1") to see it cleaned up.
-    /// Values are hardcoded so the demo is fully deterministic.
+    /// The readings are hardcoded; sample dates are offset back from launch time,
+    /// so the shape is fixed each run but absolute timestamps track "now".
     private func loadNoisyMockData() {
         let calendar = Calendar.current
+        let now = Date()   // one reference instant for the whole series
         // (days ago, reading). Underlying trend ~43 → ~48 buried in noise.
         let raw: [(Int, Double)] = [
             (545, 43.2), (531, 42.6), (517, 44.1), (498, 43.5), (486, 38.4), // ← low spike
@@ -102,7 +104,7 @@ final class HealthKitManager: ObservableObject {
             (89, 47.9), (72, 48.6), (58, 48.1), (41, 48.8), (23, 48.2), (6, 48.5),
         ]
         history = raw.map { daysAgo, value in
-            let date = calendar.date(byAdding: .day, value: -daysAgo, to: Date()) ?? Date()
+            let date = calendar.date(byAdding: .day, value: -daysAgo, to: now) ?? now
             return VO2MaxPoint(date: date, value: value)
         }
         latestVO2Max = raw.last?.1

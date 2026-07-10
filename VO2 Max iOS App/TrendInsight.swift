@@ -54,7 +54,11 @@ struct InsightFacts: Sendable, Equatable {
         """
     }
 
-    private func fmt(_ v: Double) -> String { String(format: "%.1f", v) }
+    // Force a POSIX decimal point so the model always sees "43.1", never a
+    // locale-formatted "43,1" that could confuse the figures it echoes back.
+    private func fmt(_ v: Double) -> String {
+        String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), v)
+    }
     private func signed(_ v: Double) -> String { (v >= 0 ? "+" : "") + fmt(v) }
 }
 
