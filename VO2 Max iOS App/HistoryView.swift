@@ -38,10 +38,20 @@ struct HistoryView: View {
     var showBack: Bool = false
     var onBack: () -> Void = {}
 
+    /// Prototype toggle: launch with `-normalizeHistory 1` to feed the chart and
+    /// stats through the deterministic `VO2MaxHistory` normalizer instead of the
+    /// raw HealthKit samples. Off by default so the shipped design is untouched.
+    private var normalizeHistory: Bool {
+        UserDefaults.standard.bool(forKey: "normalizeHistory")
+    }
+
     private var points: [VO2MaxPoint] {
-        guard let months = range.months else { return health.history }
+        // Normalize over the *full* history first so the outlier and smoothing
+        // windows have context, then trim to the selected range.
+        let source = normalizeHistory ? VO2MaxHistory.normalize(health.history) : health.history
+        guard let months = range.months else { return source }
         let cutoff = Calendar.current.date(byAdding: .month, value: -months, to: Date()) ?? Date()
-        return health.history.filter { $0.date >= cutoff }
+        return source.filter { $0.date >= cutoff }
     }
 
     var body: some View {

@@ -15,6 +15,7 @@ targets:
       - path: "VO2 Max iOS App"
       - path: "VO2 Max Watch App/VO2MaxClassifier.swift"
       - path: "VO2 Max Watch App/HealthKitManager.swift"
+      - path: "VO2 Max Watch App/VO2MaxHistory.swift"
       - path: "VO2 Max Watch App/Theme.swift"
       - path: "VO2 Max Watch App/Subscription.swift"
     dependencies:
