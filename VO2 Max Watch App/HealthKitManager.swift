@@ -141,22 +141,12 @@ final class HealthKitManager: ObservableObject {
     }
 
     private func fetchLatestAsync() async {
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
-            let query = HKSampleQuery(sampleType: vo2MaxType, predicate: nil, limit: 1, sortDescriptors: [sort]) { [weak self] _, samples, _ in
-                guard let self, let sample = samples?.first as? HKQuantitySample else {
-                    continuation.resume()
-                    return
-                }
-                let value = sample.quantity.doubleValue(for: self.vo2MaxUnit)
-                DispatchQueue.main.async {
-                    self.latestVO2Max = value
-                    self.latestSampleDate = sample.endDate
-                    continuation.resume()
-                }
-            }
-            healthStore.execute(query)
-        }
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: vo2MaxType)],
+            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
+            limit: 1)
+        guard let sample = try? await descriptor.result(for: healthStore).first else { return }
+        await publishLatest(value: sample.quantity.doubleValue(for: vo2MaxUnit), date: sample.endDate)
     }
 
     func fetchHistory() {
@@ -164,20 +154,24 @@ final class HealthKitManager: ObservableObject {
     }
 
     private func fetchHistoryAsync() async {
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: true)
-            let query = HKSampleQuery(sampleType: vo2MaxType, predicate: nil, limit: HKObjectQueryNoLimit, sortDescriptors: [sort]) { [weak self] _, samples, _ in
-                guard let self, let samples = samples as? [HKQuantitySample] else {
-                    continuation.resume()
-                    return
-                }
-                let points = samples.map { VO2MaxPoint(date: $0.endDate, value: $0.quantity.doubleValue(for: self.vo2MaxUnit)) }
-                DispatchQueue.main.async {
-                    self.history = points
-                    continuation.resume()
-                }
-            }
-            healthStore.execute(query)
-        }
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: vo2MaxType)],
+            sortDescriptors: [SortDescriptor(\.endDate, order: .forward)],
+            limit: nil)
+        guard let samples = try? await descriptor.result(for: healthStore) else { return }
+        let unit = vo2MaxUnit
+        let points = samples.map { VO2MaxPoint(date: $0.endDate, value: $0.quantity.doubleValue(for: unit)) }
+        await publishHistory(points)
+    }
+
+    @MainActor
+    private func publishLatest(value: Double, date: Date) {
+        latestVO2Max = value
+        latestSampleDate = date
+    }
+
+    @MainActor
+    private func publishHistory(_ points: [VO2MaxPoint]) {
+        history = points
     }
 }
