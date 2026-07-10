@@ -80,6 +80,53 @@ enum TrendInsightFallback {
     }
 }
 
+// MARK: - Persistent cache
+
+/// A previously generated insight, persisted so the on-device model isn't re-run
+/// for facts we've already phrased. Keyed by `InsightFacts.brief`, which encodes
+/// every number — so a cache hit is always valid for the same underlying data.
+struct CachedInsight: Codable, Equatable {
+    var headline: String
+    var detail: String
+    var savedAt: Date
+}
+
+/// A tiny `UserDefaults`-backed store of model-generated insights. Only real
+/// on-device output is cached (the deterministic fallback is already instant),
+/// so a hit always represents genuine model phrasing. Capacity-bounded with
+/// oldest-first eviction to stay small.
+enum InsightCache {
+    private static let key = "trendInsightCache.v1"
+    private static let capacity = 24
+
+    static func lookup(_ brief: String) -> CachedInsight? { load()[brief] }
+
+    static func store(_ insight: CachedInsight, for brief: String) {
+        var map = load()
+        map[brief] = insight
+        if map.count > capacity {
+            let newest = map.sorted { $0.value.savedAt > $1.value.savedAt }.prefix(capacity)
+            map = Dictionary(uniqueKeysWithValues: newest.map { ($0.key, $0.value) })
+        }
+        save(map)
+    }
+
+    static func clear() { UserDefaults.standard.removeObject(forKey: key) }
+
+    private static func load() -> [String: CachedInsight] {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let map = try? JSONDecoder().decode([String: CachedInsight].self, from: data)
+        else { return [:] }
+        return map
+    }
+
+    private static func save(_ map: [String: CachedInsight]) {
+        if let data = try? JSONEncoder().encode(map) {
+            UserDefaults.standard.set(data, forKey: key)
+        }
+    }
+}
+
 // MARK: - Foundation Models output shape (iOS 26+)
 
 #if canImport(FoundationModels)
@@ -154,33 +201,63 @@ final class InsightEngine: ObservableObject {
     }
 
     @Published private(set) var state: State = .loading
-    /// True while the on-device model is generating (drives the "thinking" hint).
+    /// True while showing on-device model output (generating, or a cached model
+    /// result) — drives the "· on-device" hint.
     @Published private(set) var usingModel = false
+    /// Whether on-device generation is possible on this device. Gates the
+    /// "Regenerate" control (regenerating the deterministic fallback is pointless).
+    @Published private(set) var isModelAvailable = false
 
-    /// The brief of the most recent request; also the "is this still current?"
-    /// token. Every async state write is gated on matching it, so a stale
-    /// generation (e.g. from a quick range switch) can never overwrite a newer
-    /// one. Updated on the main actor, read on the main actor — no data race.
+    /// Brief of the most recent request, used only to skip redundant reloads.
     private var lastBrief: String?
+    /// Monotonic currency token. Every async write is gated on it still being
+    /// current, so a stale generation (a quick range switch, or a superseded
+    /// regenerate on the *same* brief) can never overwrite a newer one.
+    private var currentToken = 0
     private var generationTask: Task<Void, Never>?
 
-    /// Produce an insight for `facts`. No-op if the facts are unchanged.
-    func load(_ facts: InsightFacts) {
-        guard lastBrief != facts.brief else { return }
+    /// Produce an insight for `facts`. Serves a cached result instantly when one
+    /// exists; otherwise generates on-device (or falls back deterministically).
+    /// Pass `forceRegenerate` to bypass both the no-op guard and the cache and
+    /// request a fresh model phrasing.
+    func load(_ facts: InsightFacts, forceRegenerate: Bool = false) {
+        if !forceRegenerate {
+            guard lastBrief != facts.brief else { return }
+        }
         lastBrief = facts.brief
+        currentToken += 1
+        let token = currentToken
         generationTask?.cancel()   // supersede any in-flight generation
+        refreshModelAvailability()
+
+        // Serve a persisted (model-generated) insight immediately — no re-run.
+        if !forceRegenerate, let cached = InsightCache.lookup(facts.brief) {
+            usingModel = true
+            state = .ready(headline: cached.headline, detail: cached.detail)
+            return
+        }
 
         #if canImport(FoundationModels)
-        if #available(iOS 26, *), case .available = SystemLanguageModel.default.availability {
+        if #available(iOS 26, *), isModelAvailable {
             state = .loading
             usingModel = true
             let brief = facts.brief
-            generationTask = Task { await generate(facts, brief: brief) }
+            generationTask = Task { await generate(facts, brief: brief, token: token) }
             return
         }
         #endif
         usingModel = false
         applyFallback(facts)
+    }
+
+    private func refreshModelAvailability() {
+        #if canImport(FoundationModels)
+        if #available(iOS 26, *), case .available = SystemLanguageModel.default.availability {
+            isModelAvailable = true
+            return
+        }
+        #endif
+        isModelAvailable = false
     }
 
     private func applyFallback(_ facts: InsightFacts) {
@@ -190,7 +267,7 @@ final class InsightEngine: ObservableObject {
 
     #if canImport(FoundationModels)
     @available(iOS 26, *)
-    private func generate(_ facts: InsightFacts, brief: String) async {
+    private func generate(_ facts: InsightFacts, brief: String, token: Int) async {
         let session = LanguageModelSession {
             """
             You are a concise, encouraging fitness coach inside a VO2 max app.
@@ -206,18 +283,21 @@ final class InsightEngine: ObservableObject {
                 generating: GeneratedTrendInsight.self,
                 includeSchemaInPrompt: false,
                 options: GenerationOptions(temperature: 0.4))
-            // Bail if a newer request has since superseded this one — it owns
-            // `state`/`usingModel` now.
-            guard brief == lastBrief else { return }
-            state = .ready(headline: clampHeadline(result.content.headline),
-                           detail: result.content.detail)
+            // Bail if a newer request has since superseded this one.
+            guard token == currentToken else { return }
+            let headline = clampHeadline(result.content.headline)
+            let detail = result.content.detail
+            state = .ready(headline: headline, detail: detail)
+            // Persist so this brief never needs the model again (until regenerated).
+            InsightCache.store(CachedInsight(headline: headline, detail: detail, savedAt: Date()),
+                               for: brief)
         } catch {
-            guard brief == lastBrief else { return }
+            guard token == currentToken else { return }
             // Guardrails tripped, model unloaded mid-flight, etc. — degrade cleanly.
             applyFallback(facts)
         }
         // Only the current generation clears the spinner.
-        if brief == lastBrief { usingModel = false }
+        if token == currentToken { usingModel = false }
     }
     #endif
 }

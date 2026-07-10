@@ -11,6 +11,11 @@ struct TrendInsightView: View {
     let facts: InsightFacts
     @StateObject private var engine = InsightEngine()
 
+    private var isLoading: Bool {
+        if case .loading = engine.state { return true }
+        return false
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
@@ -30,6 +35,9 @@ struct TrendInsightView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .transition(.opacity)
+                // Combine only the insight text so the Regenerate button in the
+                // header stays an independent, actionable VoiceOver element.
+                .accessibilityElement(children: .combine)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -39,7 +47,6 @@ struct TrendInsightView: View {
         .animation(.easeOut(duration: 0.25), value: engine.state)
         .onAppear { engine.load(facts) }
         .onChange(of: facts) { engine.load(facts) }
-        .accessibilityElement(children: .combine)
     }
 
     private var header: some View {
@@ -57,6 +64,28 @@ struct TrendInsightView: View {
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.label(0.3))
                     .accessibilityHidden(true)
+            }
+
+            // Regenerate: request a fresh model phrasing on demand. Only shown
+            // when on-device generation is possible (the fallback is fixed text).
+            if engine.isModelAvailable {
+                Spacer(minLength: 8)
+                if isLoading {
+                    ProgressView()
+                        .controlSize(.mini)
+                        .tint(Theme.label(0.5))
+                        .accessibilityHidden(true)
+                } else {
+                    Button {
+                        engine.load(facts, forceRegenerate: true)
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.label(0.6))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Generate a new insight")
+                }
             }
         }
     }
