@@ -48,11 +48,11 @@ struct ProfileView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Profile")
-                .font(.system(size: 28, weight: .bold))
+                .font(.volo(28, weight: .bold))
                 .tracking(28 * -0.02)
                 .foregroundStyle(.white)
             Text("The data Volo uses for your level")
-                .font(.system(size: 15))
+                .font(.volo(15))
                 .foregroundStyle(Theme.label(0.55))
         }
         .padding(.bottom, 24)
@@ -65,10 +65,10 @@ struct ProfileView: View {
                 .background(Theme.accent.opacity(0.16), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(effSex == .male ? "Male" : "Female") · age \(effAge)")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.volo(17, weight: .semibold))
                     .foregroundStyle(.white)
                 Text("Source: \(profile.useManual ? "Custom" : "Health app")")
-                    .font(.system(size: 13))
+                    .font(.volo(13))
                     .foregroundStyle(Theme.label(0.5))
             }
             Spacer(minLength: 0)
@@ -85,7 +85,7 @@ struct ProfileView: View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Text("Use a custom profile")
-                    .font(.system(size: 16))
+                    .font(.volo(16))
                     .foregroundStyle(.white)
                 Spacer()
                 Toggle("", isOn: Binding(
@@ -104,7 +104,7 @@ struct ProfileView: View {
                     hairline(Theme.white(0.1))
                     HStack(spacing: 12) {
                         Text("Age")
-                            .font(.system(size: 16))
+                            .font(.volo(16))
                             .foregroundStyle(.white)
                         Spacer()
                         ageStepper
@@ -113,7 +113,7 @@ struct ProfileView: View {
                     hairline(Theme.white(0.08))
                     HStack(spacing: 12) {
                         Text("Biological sex")
-                            .font(.system(size: 16))
+                            .font(.volo(16))
                             .foregroundStyle(.white)
                         Spacer()
                         sexSegmented
@@ -134,18 +134,18 @@ struct ProfileView: View {
         HStack(spacing: 2) {
             Button { profile.manualAge = max(10, profile.manualAge - 1) } label: {
                 Image(systemName: "minus")
-                    .font(.system(size: 18))
+                    .font(.volo(18))
                     .frame(width: 42, height: 30)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             Text("\(profile.manualAge)")
-                .font(.system(size: 17, weight: .semibold))
+                .font(.volo(17, weight: .semibold))
                 .monospacedDigit()
                 .frame(width: 40)
             Button { profile.manualAge = min(100, profile.manualAge + 1) } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 16))
+                    .font(.volo(16))
                     .frame(width: 42, height: 30)
                     .contentShape(Rectangle())
             }
@@ -154,6 +154,19 @@ struct ProfileView: View {
         .foregroundStyle(.white)
         .padding(2)
         .background(systemFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        // Expose the two icon buttons as one standard adjustable control so
+        // VoiceOver users swipe up/down to change age instead of hunting for
+        // unlabeled "plus"/"minus" glyphs.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Age")
+        .accessibilityValue("\(profile.manualAge)")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: profile.manualAge = min(100, profile.manualAge + 1)
+            case .decrement: profile.manualAge = max(10, profile.manualAge - 1)
+            @unknown default: break
+            }
+        }
     }
 
     private var sexSegmented: some View {
@@ -166,23 +179,24 @@ struct ProfileView: View {
                 .offset(x: male ? 0 : thumb)
                 .animation(.timingCurve(0.32, 0.72, 0, 1, duration: 0.22), value: male)
             HStack(spacing: 0) {
-                sexButton("Male", width: thumb) { profile.manualSexMale = true }
-                sexButton("Female", width: thumb) { profile.manualSexMale = false }
+                sexButton("Male", width: thumb, isSelected: male) { profile.manualSexMale = true }
+                sexButton("Female", width: thumb, isSelected: !male) { profile.manualSexMale = false }
             }
         }
         .padding(2)
         .background(systemFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 
-    private func sexButton(_ title: String, width: CGFloat, action: @escaping () -> Void) -> some View {
+    private func sexButton(_ title: String, width: CGFloat, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.volo(14, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: width, height: 28)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 
     // MARK: - Health values
@@ -210,15 +224,15 @@ struct ProfileView: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "heart.fill")
-                    .font(.system(size: 15))
+                    .font(.volo(15))
                     .foregroundStyle(Theme.accent)
                 Text("Open in Apple Health")
-                    .font(.system(size: 16))
+                    .font(.volo(16))
                     .foregroundStyle(.white)
                 Spacer()
                 Image(systemName: "arrow.up.forward")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Theme.label(0.4))
+                    .font(.volo(13, weight: .semibold))
+                    .foregroundStyle(Theme.label(0.5))
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 15)
@@ -233,11 +247,11 @@ struct ProfileView: View {
     private func healthRow(_ label: String, _ value: String) -> some View {
         HStack {
             Text(label)
-                .font(.system(size: 16))
+                .font(.volo(16))
                 .foregroundStyle(.white)
             Spacer()
             Text(value)
-                .font(.system(size: 15))
+                .font(.volo(15))
                 .monospacedDigit()
                 .foregroundStyle(Theme.label(0.55))
         }
@@ -262,16 +276,16 @@ struct ProfileView: View {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 HStack {
                     Text(item.date)
-                        .font(.system(size: 15))
+                        .font(.volo(15))
                         .foregroundStyle(Theme.label(0.8))
                     Spacer()
                     Text(item.value)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.volo(15, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(.white)
                     Text("ml/kg·min")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.label(0.4))
+                        .font(.volo(13))
+                        .foregroundStyle(Theme.label(0.5))
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 13)
@@ -299,18 +313,18 @@ struct ProfileView: View {
 
     private func sectionLabel(_ text: String) -> some View {
         Text(text.uppercased())
-            .font(.system(size: 12, weight: .semibold))
+            .font(.volo(12, weight: .semibold))
             .tracking(12 * 0.06)
-            .foregroundStyle(Theme.label(0.4))
+            .foregroundStyle(Theme.label(0.5))
             .padding(.horizontal, 4)
             .padding(.bottom, 10)
     }
 
     private func footnote(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 12))
+            .font(.volo(12))
             .lineSpacing(12 * 0.5)
-            .foregroundStyle(Theme.label(0.4))
+            .foregroundStyle(Theme.label(0.5))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 4)
             .padding(.top, 10)

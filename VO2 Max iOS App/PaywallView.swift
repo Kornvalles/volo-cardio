@@ -53,12 +53,12 @@ struct LockedFeatureView: View {
 
                 VStack(spacing: 12) {
                     Text("Unlock this feature by subscribing")
-                        .font(.system(size: 23, weight: .bold))
+                        .font(.volo(23, weight: .bold))
                         .tracking(23 * -0.02)
                         .foregroundStyle(Theme.accent)
                         .multilineTextAlignment(.center)
                     Text(feature.blurb)
-                        .font(.system(size: 15))
+                        .font(.volo(15))
                         .lineSpacing(3)
                         .foregroundStyle(Theme.label(0.6))
                         .multilineTextAlignment(.center)
@@ -72,7 +72,7 @@ struct LockedFeatureView: View {
                     Task { await subscription.restore() }
                 } label: {
                     Text("Restore purchase")
-                        .font(.system(size: 15, weight: .medium))
+                        .font(.volo(15, weight: .medium))
                         .foregroundStyle(Theme.label(0.55))
                 }
                 .buttonStyle(.plain)
@@ -106,7 +106,7 @@ struct LockedFeatureView: View {
                 .frame(width: 92, height: 92)
                 .blur(radius: 18)
             Image(systemName: "lock.fill")
-                .font(.system(size: 38, weight: .semibold))
+                .font(.volo(38, weight: .semibold))
                 .foregroundStyle(Theme.accent)
         }
     }
@@ -114,7 +114,7 @@ struct LockedFeatureView: View {
     private var subscribeButton: some View {
         Button { showPaywall = true } label: {
             Text("Subscribe")
-                .font(.system(size: 17, weight: .semibold))
+                .font(.volo(17, weight: .semibold))
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity)
                 .frame(height: 52)
@@ -144,7 +144,7 @@ struct PaywallSheet: View {
                     plans.padding(.bottom, 14)
                     if let message = subscription.errorMessage {
                         Text(message)
-                            .font(.system(size: 13))
+                            .font(.volo(13))
                             .foregroundStyle(Color(red: 1, green: 0.42, blue: 0.42))
                             .padding(.bottom, 12)
                     }
@@ -224,11 +224,11 @@ struct PaywallSheet: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Volo Premium")
-                .font(.system(size: 30, weight: .bold))
+                .font(.volo(30, weight: .bold))
                 .tracking(30 * -0.02)
                 .foregroundStyle(.white)
             Text("Unlock every screen and get the full picture of your Cardio Fitness.")
-                .font(.system(size: 16))
+                .font(.volo(16))
                 .foregroundStyle(Theme.label(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -247,16 +247,16 @@ struct PaywallSheet: View {
     private func benefitRow(_ symbol: String, _ title: String, _ subtitle: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: symbol)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.volo(15, weight: .semibold))
                 .foregroundStyle(Theme.accent)
                 .frame(width: 34, height: 34)
                 .background(Theme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.volo(16, weight: .semibold))
                     .foregroundStyle(.white)
                 Text(subtitle)
-                    .font(.system(size: 13))
+                    .font(.volo(13))
                     .foregroundStyle(Theme.label(0.5))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -277,7 +277,7 @@ struct PaywallSheet: View {
             HStack(spacing: 10) {
                 ProgressView().tint(Theme.label(0.6))
                 Text("Loading plans…")
-                    .font(.system(size: 15))
+                    .font(.volo(15))
                     .foregroundStyle(Theme.label(0.6))
             }
             .frame(maxWidth: .infinity)
@@ -294,7 +294,7 @@ struct PaywallSheet: View {
     private var unavailablePlans: some View {
         VStack(spacing: 14) {
             Text("Subscriptions aren’t available right now. Please check your connection and try again in a little while.")
-                .font(.system(size: 14))
+                .font(.volo(14))
                 .foregroundStyle(Theme.label(0.6))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -308,7 +308,7 @@ struct PaywallSheet: View {
                 }
             } label: {
                 Text("Try again")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.volo(15, weight: .semibold))
                     .foregroundStyle(Theme.accent)
             }
             .buttonStyle(.plain)
@@ -322,29 +322,30 @@ struct PaywallSheet: View {
         return Button { selectedID = plan.id } label: {
             HStack(spacing: 12) {
                 Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
-                    .font(.system(size: 20))
-                    .foregroundStyle(isSelected ? Theme.accent : Theme.label(0.35))
+                    .font(.volo(20))
+                    .foregroundStyle(isSelected ? Theme.accent : Theme.label(0.5))
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(plan.title)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.volo(16, weight: .semibold))
                         .foregroundStyle(.white)
                     if let trial = plan.trial {
                         Text(trial)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.volo(13, weight: .semibold))
                             .foregroundStyle(Theme.accent)
                         Text("then \(plan.price)")
-                            .font(.system(size: 12))
+                            .font(.volo(12))
                             .foregroundStyle(Theme.label(0.5))
                     } else {
                         Text(plan.price)
-                            .font(.system(size: 13))
+                            .font(.volo(13))
                             .foregroundStyle(Theme.label(0.55))
                     }
                 }
                 Spacer(minLength: 0)
                 if plan.bestValue {
                     Text("BEST VALUE")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.volo(10, weight: .bold))
                         .tracking(0.4)
                         .foregroundStyle(Theme.accent)
                         .padding(.horizontal, 8)
@@ -359,6 +360,10 @@ struct PaywallSheet: View {
                 .strokeBorder(isSelected ? Theme.accent : Theme.white(0.08), lineWidth: isSelected ? 1.5 : 1))
         }
         .buttonStyle(.plain)
+        // Read the whole row as one option and speak its selected state, since
+        // the radio glyph is the only visual selection cue.
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 
     private var subscribeButton: some View {
@@ -377,7 +382,7 @@ struct PaywallSheet: View {
                     ProgressView().tint(.black)
                 } else {
                     Text(plan?.trial != nil ? "Start free trial" : "Subscribe")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.volo(17, weight: .semibold))
                         .foregroundStyle(.black)
                 }
             }
@@ -396,14 +401,14 @@ struct PaywallSheet: View {
                 Task { await subscription.restore() }
             } label: {
                 Text("Restore purchase")
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.volo(15, weight: .medium))
                     .foregroundStyle(Theme.label(0.6))
             }
             .buttonStyle(.plain)
 
             Text(disclosureText)
-                .font(.system(size: 11))
-                .foregroundStyle(Theme.label(0.4))
+                .font(.volo(11))
+                .foregroundStyle(Theme.label(0.5))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -418,10 +423,10 @@ struct PaywallSheet: View {
     private var legalLinks: some View {
         HStack(spacing: 6) {
             Link("Terms of Use", destination: PaywallLinks.terms)
-            Text("·").foregroundStyle(Theme.label(0.3))
+            Text("·").foregroundStyle(Theme.label(0.45))
             Link("Privacy Policy", destination: PaywallLinks.privacy)
         }
-        .font(.system(size: 11, weight: .medium))
+        .font(.volo(11, weight: .medium))
         .tint(Theme.label(0.55))
     }
 
