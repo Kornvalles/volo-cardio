@@ -84,11 +84,47 @@ import FoundationModels
 @available(iOS 26, *)
 @Generable
 struct GeneratedTrendInsight {
-    @Guide(description: "An upbeat 2–4 word headline about the cardio-fitness trend. No numbers, no punctuation at the end.")
+    // Example-driven descriptions steer the model far better than "2–4 words"
+    // alone; `clampHeadline` then hard-guarantees the length. (Regex-constrained
+    // decoding was tried but the on-device model rejects the pattern at runtime,
+    // and bare regex literals are unavailable in the project's Swift 5 mode.)
+    @Guide(description: "A headline of 2 to 4 words describing the trend direction. Examples: \"Trending up\", \"Steady climb\", \"Holding strong\", \"Slightly down\". No numbers, no punctuation, no full sentences.")
     var headline: String
 
     @Guide(description: "One encouraging, plain-language sentence (max ~22 words) explaining the trend. Use only the figures provided; do not invent numbers.")
     var detail: String
+}
+
+/// Trailing filler words dropped so a clamped headline reads as a phrase, not a
+/// dangling fragment ("Great progress in your" → "Great progress").
+private let headlineStopWords: Set<String> = [
+    "in", "the", "your", "a", "an", "and", "of", "to", "that", "with",
+    "is", "are", "for", "on", "at", "as", "my", "you", "we", "so", "its",
+]
+
+/// Guarantee a clean 2–4 word headline regardless of what the model returns.
+/// The model reliably leads with a punchy phrase, then a dash/period and more
+/// ("Fantastic progress — you're unlocking…"), so we keep only that first
+/// clause, cap it at four words, and trim trailing filler.
+@available(iOS 26, *)
+func clampHeadline(_ s: String) -> String {
+    let boundaries = CharacterSet(charactersIn: "—–-.,!?;:\n")
+    let head: String
+    if let idx = s.unicodeScalars.firstIndex(where: { boundaries.contains($0) }) {
+        head = String(String.UnicodeScalarView(s.unicodeScalars[..<idx]))
+    } else {
+        head = s
+    }
+    let punct = CharacterSet(charactersIn: ".,!?;:\"'()")
+    var words = head
+        .split(whereSeparator: { $0 == " " })
+        .map { $0.trimmingCharacters(in: punct) }
+        .filter { !$0.isEmpty }
+    words = Array(words.prefix(4))
+    while words.count > 2, let last = words.last, headlineStopWords.contains(last.lowercased()) {
+        words.removeLast()
+    }
+    return words.isEmpty ? "Your trend" : words.joined(separator: " ")
 }
 #endif
 
@@ -150,7 +186,8 @@ final class InsightEngine: ObservableObject {
                 generating: GeneratedTrendInsight.self,
                 includeSchemaInPrompt: false,
                 options: GenerationOptions(temperature: 0.4))
-            state = .ready(headline: result.content.headline, detail: result.content.detail)
+            state = .ready(headline: clampHeadline(result.content.headline),
+                           detail: result.content.detail)
         } catch {
             // Guardrails tripped, model unloaded mid-flight, etc. — degrade cleanly.
             applyFallback(facts)
