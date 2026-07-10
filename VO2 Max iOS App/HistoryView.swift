@@ -84,6 +84,12 @@ struct HistoryView: View {
 
                     statCards
                         .padding(.top, 30)
+
+                    if let facts = InsightFacts.make(points: points, rangeLabel: range.spokenLabel,
+                                                     sex: health.biologicalSex, age: health.age) {
+                        TrendInsightView(facts: facts)
+                            .padding(.top, 12)
+                    }
                 } else {
                     Text("Not enough history yet — VO₂ Max readings appear after outdoor workouts tracked with Apple Watch.")
                         .font(.system(size: 15))

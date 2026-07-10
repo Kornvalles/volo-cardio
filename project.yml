@@ -21,6 +21,10 @@ targets:
     dependencies:
       - target: "VO2 Max Watch App"
         embed: true
+      # iOS 26 framework; app deploys to iOS 17, so weak-link it. The insight
+      # feature is gated at runtime via SystemLanguageModel availability.
+      - sdk: FoundationModels.framework
+        weak: true
     info:
       path: "VO2 Max iOS App/Info.plist"
       properties:

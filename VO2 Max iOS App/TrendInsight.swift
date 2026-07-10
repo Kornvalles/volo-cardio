@@ -1,0 +1,160 @@
+import Foundation
+import Combine
+
+/// Natural-language "what does my trend mean" insight for the Trends screen.
+///
+/// Design rule (from the on-device-AI research): the language model NEVER
+/// computes numbers. Every figure — the delta, average, peak, fitness level —
+/// is derived in plain Swift here as `InsightFacts`; the model only *phrases*
+/// those facts. On iOS 26+ Apple-Intelligence devices that phrasing comes from
+/// the on-device Foundation Models framework; everywhere else (iOS < 26,
+/// ineligible device, AI disabled, model still downloading) it falls back to a
+/// deterministic template, so the feature always renders something sensible.
+
+// MARK: - Deterministic facts
+
+/// The exact, pre-computed story of a normalized VO₂ Max series. `Sendable` so
+/// it can cross into the model actor unchanged.
+struct InsightFacts: Sendable, Equatable {
+    let rangeLabel: String   // "6 months", "1 year", "All time"
+    let start: Double
+    let current: Double
+    let delta: Double
+    let average: Double
+    let peak: Double
+    let levelName: String    // e.g. "Above Average"
+    let improving: Bool
+
+    /// Build from an ascending series (ideally already normalized) plus
+    /// demographics. Returns nil when there isn't enough data to say anything.
+    static func make(points: [VO2MaxPoint], rangeLabel: String, sex: Biosex, age: Int) -> InsightFacts? {
+        guard let first = points.first, let last = points.last, points.count >= 2 else { return nil }
+        let values = points.map(\.value)
+        let level = VO2MaxClassifier.level(for: last.value, sex: sex, age: age)
+        return InsightFacts(
+            rangeLabel: rangeLabel,
+            start: first.value,
+            current: last.value,
+            delta: last.value - first.value,
+            average: values.reduce(0, +) / Double(values.count),
+            peak: values.max() ?? last.value,
+            levelName: level.name,
+            improving: last.value >= first.value)
+    }
+
+    /// Compact factual brief handed to the model as the prompt payload. Only the
+    /// numbers here may appear in the output — the model is told not to invent.
+    var brief: String {
+        """
+        Metric: VO2 max (cardio fitness), unit ml/kg·min. Higher is better.
+        Window: last \(rangeLabel).
+        Start: \(fmt(start)). Current: \(fmt(current)). Change: \(signed(delta)) (\(improving ? "up" : "down")).
+        Average: \(fmt(average)). Peak: \(fmt(peak)).
+        Current fitness level: \(levelName).
+        """
+    }
+
+    private func fmt(_ v: Double) -> String { String(format: "%.1f", v) }
+    private func signed(_ v: Double) -> String { (v >= 0 ? "+" : "") + fmt(v) }
+}
+
+// MARK: - Deterministic fallback phrasing
+
+enum TrendInsightFallback {
+    static func phrasing(_ f: InsightFacts) -> (headline: String, detail: String) {
+        let mag = String(format: "%.1f", abs(f.delta))
+        if f.improving && f.delta >= 0.5 {
+            return ("Trending up",
+                    "Your cardio fitness climbed +\(mag) over the last \(f.rangeLabel.lowercased()), sitting in the \(f.levelName) range.")
+        } else if !f.improving && f.delta <= -0.5 {
+            return ("Slightly down",
+                    "Your VO₂ Max eased −\(mag) over the last \(f.rangeLabel.lowercased()). A few outdoor workouts can nudge it back up.")
+        } else {
+            return ("Holding steady",
+                    "Your cardio fitness has held around \(String(format: "%.1f", f.average)) over the last \(f.rangeLabel.lowercased()), in the \(f.levelName) range.")
+        }
+    }
+}
+
+// MARK: - Foundation Models output shape (iOS 26+)
+
+#if canImport(FoundationModels)
+import FoundationModels
+
+@available(iOS 26, *)
+@Generable
+struct GeneratedTrendInsight {
+    @Guide(description: "An upbeat 2–4 word headline about the cardio-fitness trend. No numbers, no punctuation at the end.")
+    var headline: String
+
+    @Guide(description: "One encouraging, plain-language sentence (max ~22 words) explaining the trend. Use only the figures provided; do not invent numbers.")
+    var detail: String
+}
+#endif
+
+// MARK: - Engine
+
+/// Drives the insight for a set of facts and publishes its state. Reused across
+/// range changes; identical facts are not recomputed.
+@MainActor
+final class InsightEngine: ObservableObject {
+    enum State: Equatable {
+        case loading
+        case ready(headline: String, detail: String)
+    }
+
+    @Published private(set) var state: State = .loading
+    /// True while the on-device model is generating (drives the "thinking" hint).
+    @Published private(set) var usingModel = false
+
+    private var lastBrief: String?
+
+    /// Produce an insight for `facts`. No-op if the facts are unchanged.
+    func load(_ facts: InsightFacts) {
+        guard lastBrief != facts.brief else { return }
+        lastBrief = facts.brief
+
+        #if canImport(FoundationModels)
+        if #available(iOS 26, *), case .available = SystemLanguageModel.default.availability {
+            state = .loading
+            usingModel = true
+            Task { await generate(facts) }
+            return
+        }
+        #endif
+        usingModel = false
+        applyFallback(facts)
+    }
+
+    private func applyFallback(_ facts: InsightFacts) {
+        let f = TrendInsightFallback.phrasing(facts)
+        state = .ready(headline: f.headline, detail: f.detail)
+    }
+
+    #if canImport(FoundationModels)
+    @available(iOS 26, *)
+    private func generate(_ facts: InsightFacts) async {
+        let session = LanguageModelSession {
+            """
+            You are a concise, encouraging fitness coach inside a VO2 max app.
+            You are given factual stats about the user's cardio fitness. Write a
+            short, plain-language insight. Never invent, round, or alter numbers —
+            use only the figures provided, and prefer describing direction and
+            fitness level over reciting digits. Stay positive and specific.
+            """
+        }
+        defer { usingModel = false }
+        do {
+            let result = try await session.respond(
+                to: Prompt(facts.brief),
+                generating: GeneratedTrendInsight.self,
+                includeSchemaInPrompt: false,
+                options: GenerationOptions(temperature: 0.4))
+            state = .ready(headline: result.content.headline, detail: result.content.detail)
+        } catch {
+            // Guardrails tripped, model unloaded mid-flight, etc. — degrade cleanly.
+            applyFallback(facts)
+        }
+    }
+    #endif
+}
