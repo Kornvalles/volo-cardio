@@ -9,7 +9,16 @@ import SwiftUI
 /// the existing Average/Peak cards.
 struct TrendInsightView: View {
     let facts: InsightFacts
+    @EnvironmentObject private var profile: ProfileStore
     @StateObject private var engine = InsightEngine()
+
+    private var isLoading: Bool {
+        if case .loading = engine.state { return true }
+        return false
+    }
+
+    /// Experimental caching + regenerate (Profile → Experimental).
+    private var cachingEnabled: Bool { profile.cacheInsights }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -30,6 +39,9 @@ struct TrendInsightView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .transition(.opacity)
+                // Combine only the insight text so the Regenerate button in the
+                // header stays an independent, actionable VoiceOver element.
+                .accessibilityElement(children: .combine)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -37,9 +49,9 @@ struct TrendInsightView: View {
         .padding(.horizontal, 16)
         .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 16))
         .animation(.easeOut(duration: 0.25), value: engine.state)
-        .onAppear { engine.load(facts) }
-        .onChange(of: facts) { engine.load(facts) }
-        .accessibilityElement(children: .combine)
+        .onAppear { engine.load(facts, cachingEnabled: cachingEnabled) }
+        .onChange(of: facts) { engine.load(facts, cachingEnabled: cachingEnabled) }
+        .onChange(of: cachingEnabled) { engine.load(facts, cachingEnabled: cachingEnabled, forceRegenerate: false) }
     }
 
     private var header: some View {
@@ -57,6 +69,29 @@ struct TrendInsightView: View {
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.label(0.3))
                     .accessibilityHidden(true)
+            }
+
+            // Regenerate: request a fresh model phrasing on demand. Part of the
+            // experimental cache feature, so only shown when it's enabled and
+            // on-device generation is possible (the fallback is fixed text).
+            if cachingEnabled && engine.isModelAvailable {
+                Spacer(minLength: 8)
+                if isLoading {
+                    ProgressView()
+                        .controlSize(.mini)
+                        .tint(Theme.label(0.5))
+                        .accessibilityHidden(true)
+                } else {
+                    Button {
+                        engine.load(facts, cachingEnabled: cachingEnabled, forceRegenerate: true)
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.label(0.6))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Generate a new insight")
+                }
             }
         }
     }

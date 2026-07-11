@@ -35,6 +35,12 @@ struct ProfileView: View {
 
                 sectionLabel("Recent readings")
                 recentCard
+                    .padding(.bottom, 26)
+
+                sectionLabel("Experimental")
+                experimentalCard
+                    .padding(.bottom, 8)
+                footnote("Save each generated Trends insight so it loads instantly instead of asking the on-device model again, and add a button to request a fresh take. Experimental — behavior may change.")
             }
             .padding(.horizontal, 22)
             .padding(.top, 12)
@@ -303,6 +309,28 @@ struct ProfileView: View {
         return health.history.suffix(5).reversed().map {
             (formatter.string(from: $0.date), String(format: "%.1f", $0.value))
         }
+    }
+
+    // MARK: - Experimental
+
+    private var experimentalCard: some View {
+        HStack(spacing: 12) {
+            Text("Remember AI insights")
+                .font(.volo(16))
+                .foregroundStyle(.white)
+            Spacer()
+            Toggle("", isOn: Binding(
+                get: { profile.cacheInsights },
+                set: { newValue in profile.cacheInsights = newValue }))
+                .labelsHidden()
+                .tint(Theme.accent)
+                .accessibilityLabel("Remember AI insights")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 15)
+        .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .strokeBorder(Theme.white(0.06), lineWidth: 1))
     }
 
     // MARK: - Shared bits
