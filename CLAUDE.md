@@ -10,11 +10,19 @@ Fitness") from HealthKit and shows where it sits across five fitness levels.
 Three targets: the iPhone app, an independently-runnable watchOS app, and a
 watchOS complication (WidgetKit extension).
 
-The entire UI is a one-to-one implementation of a Claude Design canvas
+The UI began as a one-to-one implementation of a Claude Design canvas
 (`VO2 Max.dc.html`, project `45f5f42d-4994-40ad-85ef-9c448e2b8571` on
-claude.ai/design). Match that canvas before deviating: pure-black surfaces, a
-single `#30D158` accent, SF Pro type, the five-segment level ring. Do not
-reintroduce per-level colors or a card-based layout.
+claude.ai/design), and still tracks it for surfaces, type, and color:
+pure-black surfaces, a single `#30D158` accent, SF Pro type. Do not reintroduce
+per-level colors or a card-based layout.
+
+**The level ring has since been reworked** away from the canvas's five-segment
+arc into a **native Activity-ring style**, shared across iPhone, watch, and the
+complication: a single thick, round-capped accent arc that opens at the bottom
+(a 270° sweep) over a faint track, filling to the reading's position across the
+five bands. There is no marker dot, per-segment brightness ramp, or arc labels.
+This is a deliberate divergence from the canvas — keep the three platforms
+consistent with each other rather than re-deriving from `VO2 Max.dc.html`.
 
 ## Project generation — read this first
 
@@ -104,13 +112,15 @@ threshold tables. Key entry points:
 - `level(for:sex:age:)` — classify a reading.
 - `bands(for:sex:age:)` — the five rows with formatted range labels, for the
   Category scale.
-- `ringPosition(for:sex:age:)` — returns `(level, fraction)` used to place the
-  marker dot on the ring; the fraction is the position within the active band.
+- `ringPosition(for:sex:age:)` — returns `(level, fraction)` where `fraction` is
+  the position within the active band. All three rings normalize it to an overall
+  0…1 fill via `(level.rawValue + fraction) / 5`.
 
 **Design tokens — `Theme`**: the accent color, `label(_:)`/`white(_:)` opacity
-helpers, `segmentColor(index:active:)` (the ring's brightness ramp), and
-`ChartPath.line/area` (Catmull-Rom-style smoothing matching the design's chart).
-Reuse these instead of hardcoding colors or reimplementing curve math.
+helpers, and `ChartPath.line/area` (Catmull-Rom-style smoothing matching the
+design's chart). Reuse these instead of hardcoding colors or reimplementing curve
+math. (`segmentColor(index:active:)` still exists but is now unused — the rings
+dropped the per-segment brightness ramp in the Activity-ring rework.)
 
 **Data — `HealthKitManager`** (`ObservableObject`, injected via
 `.environmentObject`): requests read access to `vo2Max`, date of birth, and
@@ -121,12 +131,13 @@ entry points call `requestAuthorization()` on appear.
 **iPhone views** — `PhoneRootView` is a paged `TabView` of three black screens:
 `TodayView` (kicker + `LevelRing` + level pill + 6-month trend line),
 `CategoryView` (headline + five-row scale), `HistoryView` (6M/1Y/All segmented
-control + smoothed area chart + Average/Peak cards). `LevelRing` is the
-five-segment 270° arc with the pulsing glow and marker dot.
+control + smoothed area chart + Average/Peak cards). `LevelRing` is the native
+Activity-ring–style 270° arc (faint track + accent progress fill, rounded caps,
+open at the bottom) with the pulsing glow and centered number.
 
-**Watch view** — `ContentView`: a single glance with the level ring drawn as a
-rounded-rect edge stroke (an `AngularGradient` with per-segment stops) and the
-number/unit/level pill centered.
+**Watch view** — `ContentView`: a single glance with the same Activity-ring–style
+270° arc (`activityRing`: track circle + accent `AngularGradient` progress fill)
+and the number/unit/level pill centered inside.
 
 **Complication** — `VO2MaxComplication` renders circular / corner / rectangular
 (with sparkline) / inline families; `WidgetHealth.snapshot()` does an
