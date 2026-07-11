@@ -89,9 +89,14 @@ struct ContentView: View {
 
     /// The native Activity-ring–style glance: a thick, round-capped accent arc
     /// that opens at the bottom, wrapping the centered reading, unit, and level.
+    /// Full-bleed like the Weather app — the ring spans the whole display width,
+    /// its outer edge hugging the screen edge rather than sitting inside the
+    /// safe-area inset.
     private func ringGlance(value: Double, level: FitnessLevel) -> some View {
         GeometryReader { geo in
-            let s = min(geo.size.width, geo.size.height)
+            // Just shy of the full width so the top of the arc clears the
+            // status-bar clock in the corner rather than colliding with it.
+            let s = geo.size.width * 0.92
             let lineWidth = s * 0.075
             ZStack {
                 activityRing(value: value, s: s, lineWidth: lineWidth)
@@ -99,6 +104,7 @@ struct ContentView: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
+        .ignoresSafeArea()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Cardio fitness")
         .accessibilityValue(Text(glanceAccessibilityValue(value: value, level: level)))
@@ -121,20 +127,22 @@ struct ContentView: View {
                 .rotationEffect(.degrees(135))
                 .padding(lineWidth / 2)
 
-            // Progress: accent fill from the bottom-left up to the reading, with
-            // a subtle deep→bright ramp and glow for the native ring's depth.
+            // Progress: fill from the bottom-left up to the reading. The color
+            // ramps across the arc — red at the lowest band through orange and
+            // yellow to green at the highest — so the tip's hue reflects the
+            // reading's level. The glow matches that tip color.
             Circle()
                 .trim(from: 0, to: sweep * fraction)
                 .stroke(
                     AngularGradient(
-                        gradient: Gradient(colors: [Theme.accent.opacity(0.7), Theme.accent]),
+                        gradient: Gradient(stops: Theme.levelGradientStops),
                         center: .center,
                         startAngle: .degrees(0),
                         endAngle: .degrees(270)),
                     style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(135))
                 .padding(lineWidth / 2)
-                .shadow(color: Theme.accent.opacity(0.45), radius: lineWidth * 0.35)
+                .shadow(color: Theme.levelColor(for: fraction).opacity(0.45), radius: lineWidth * 0.35)
         }
         .frame(width: s, height: s)
         .accessibilityHidden(true)
@@ -146,7 +154,7 @@ struct ContentView: View {
                 + Text("2").font(.system(size: s * 0.043, weight: .semibold)).baselineOffset(-2)
                 + Text(" MAX").font(.system(size: s * 0.052, weight: .semibold)))
                 .tracking(s * 0.052 * 0.12)
-                .foregroundStyle(Theme.label(0.5))
+                .foregroundStyle(Theme.label(0.65))
                 .padding(.bottom, 2)
 
             Text(value, format: .number.precision(.fractionLength(1)))
@@ -158,16 +166,16 @@ struct ContentView: View {
                 .minimumScaleFactor(0.7)
 
             Text("ml/kg·min")
-                .font(.system(size: s * 0.052))
-                .foregroundStyle(Theme.label(0.45))
+                .font(.system(size: s * 0.055))
+                .foregroundStyle(Theme.label(0.6))
                 .padding(.top, 3)
 
             Text(level.compactName)
                 .font(.system(size: s * 0.057, weight: .semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.levelColors[level.rawValue])
                 .padding(.vertical, 4)
                 .padding(.horizontal, 11)
-                .background(Theme.accent.opacity(0.16), in: Capsule())
+                .background(Theme.levelColors[level.rawValue].opacity(0.16), in: Capsule())
                 .padding(.top, s * 0.045)
         }
         // Keep the stack inside the ring's inner diameter so wide readings and

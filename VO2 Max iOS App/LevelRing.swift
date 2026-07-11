@@ -42,29 +42,31 @@ struct LevelRing: View {
                     .rotationEffect(.degrees(Self.startAngle))
                     .padding(lineWidth / 2)
 
-                // Pulsing glow behind the number.
+                // Pulsing glow behind the number, tinted to the reading's band.
                 Circle()
-                    .fill(RadialGradient(colors: [Theme.accent.opacity(0.20), .clear],
+                    .fill(RadialGradient(colors: [Theme.levelColor(for: fillFraction).opacity(0.20), .clear],
                                          center: .center, startRadius: 0, endRadius: s * 0.30 * 0.7))
                     .frame(width: s * 0.6, height: s * 0.6)
                     .blur(radius: s * 0.047)
                     .opacity(pulsing ? 0.9 : 0.55)
                     .scaleEffect(pulsing ? 1.06 : 1.0)
 
-                // Progress: accent fill from the bottom-left up to the reading,
-                // with a subtle deep→bright ramp and glow for the native depth.
+                // Progress: fill from the bottom-left up to the reading. The color
+                // ramps across the arc — red at the lowest band through orange and
+                // yellow to green at the highest — so the tip's hue reflects the
+                // reading's level. The glow matches that tip color.
                 Circle()
                     .trim(from: 0, to: Self.sweep * fillFraction)
                     .stroke(
                         AngularGradient(
-                            gradient: Gradient(colors: [Theme.accent.opacity(0.7), Theme.accent]),
+                            gradient: Gradient(stops: Theme.levelGradientStops),
                             center: .center,
                             startAngle: .degrees(0),
                             endAngle: .degrees(270)),
                         style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                     .rotationEffect(.degrees(Self.startAngle))
                     .padding(lineWidth / 2)
-                    .shadow(color: Theme.accent.opacity(0.45), radius: lineWidth * 0.4)
+                    .shadow(color: Theme.levelColor(for: fillFraction).opacity(0.45), radius: lineWidth * 0.4)
 
                 // Big number.
                 VStack(spacing: s * 0.04) {

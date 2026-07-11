@@ -123,11 +123,14 @@ struct VO2ComplicationEntryView: View {
                     .padding(s * 0.04)
                 Circle()
                     .trim(from: 0, to: 270.0 / 360.0 * entry.gaugeFraction)
-                    .stroke(Theme.accent, style: StrokeStyle(lineWidth: s * 0.08, lineCap: .round))
+                    .stroke(Theme.levelColor(for: entry.gaugeFraction),
+                            style: StrokeStyle(lineWidth: s * 0.08, lineCap: .round))
                     .rotationEffect(.degrees(135))
                     .padding(s * 0.04)
-                    // On a tinted watch face the fill inherits the face's bright tint;
-                    // the track circle above stays in the dimmer companion tint.
+                    // The fill takes the reading's band color (red→green ramp),
+                    // matching the app ring's tip. On a tinted watch face it
+                    // instead inherits the face's bright tint; the track circle
+                    // above stays in the dimmer companion tint.
                     .widgetAccentable()
                 // Single large number filling the dial — the tiny "VO₂" caption
                 // was illegible at this size and only shrank the reading.
@@ -165,7 +168,7 @@ struct VO2ComplicationEntryView: View {
             Gauge(value: entry.gaugeFraction, in: 0...1) {
                 Text("VO₂ Max")
             }
-            .tint(Theme.accent)
+            .tint(Theme.levelColor(for: entry.gaugeFraction))
         }
         .accessibilityLabel(accessibilityText)
     }
