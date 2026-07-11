@@ -230,20 +230,26 @@ final class InsightEngine: ObservableObject {
         refreshModelAvailability()
 
         // A pure toggle flip on the same facts: don't re-run the model (the shown
-        // insight is still valid for this data). If caching was just turned on and
-        // we have a stored result, adopt it; otherwise keep what's displayed.
+        // insight is still valid for this data).
         if !forceRegenerate, lastBrief == facts.brief {
-            guard modeChanged else { return }
-            if cachingEnabled, let cached = InsightCache.lookup(facts.brief) {
-                // Invalidate any in-flight generation for this brief so it can't
-                // land later and clobber the cached result we're showing now.
+            guard modeChanged, cachingEnabled else { return }
+            if let cached = InsightCache.lookup(facts.brief) {
+                // Caching just turned on and we have a stored result — adopt it,
+                // and invalidate any in-flight generation so it can't land later
+                // and clobber the cached result we're showing now.
                 currentToken += 1
                 generationTask?.cancel()
                 usingModel = true
                 state = .ready(headline: cached.headline, detail: cached.detail)
+            } else if usingModel, case let .ready(headline, detail) = state {
+                // Caching just turned on and we're already showing model output
+                // that was generated while caching was off — persist it now so a
+                // revisit doesn't re-run the model.
+                InsightCache.store(CachedInsight(headline: headline, detail: detail, savedAt: Date()),
+                                   for: facts.brief)
             }
-            // No cache to serve: let any in-flight generation finish — with
-            // caching now on it will publish and persist normally.
+            // Otherwise (no cache, nothing to persist) let any in-flight
+            // generation finish — with caching now on it will persist normally.
             return
         }
 
