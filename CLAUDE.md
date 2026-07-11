@@ -12,17 +12,30 @@ watchOS complication (WidgetKit extension).
 
 The UI began as a one-to-one implementation of a Claude Design canvas
 (`VO2 Max.dc.html`, project `45f5f42d-4994-40ad-85ef-9c448e2b8571` on
-claude.ai/design), and still tracks it for surfaces, type, and color:
-pure-black surfaces, a single `#30D158` accent, SF Pro type. Do not reintroduce
-per-level colors or a card-based layout.
+claude.ai/design), and still tracks it for surfaces and type: pure-black
+surfaces, SF Pro type. `#30D158` remains the app's brand accent (nav, icons,
+trend line), but the ring and its level indicators are now **color-coded by
+fitness band** (see below). Do not reintroduce a card-based layout.
 
 **The level ring has since been reworked** away from the canvas's five-segment
 arc into a **native Activity-ring style**, shared across iPhone, watch, and the
-complication: a single thick, round-capped accent arc that opens at the bottom
-(a 270° sweep) over a faint track, filling to the reading's position across the
-five bands. There is no marker dot, per-segment brightness ramp, or arc labels.
-This is a deliberate divergence from the canvas — keep the three platforms
-consistent with each other rather than re-deriving from `VO2 Max.dc.html`.
+complication: a single thick, round-capped arc that opens at the bottom (a 270°
+sweep) over a faint track, filling to the reading's position across the five
+bands. There is no marker dot, per-segment brightness ramp, or arc labels.
+
+**The ring is color-coded across the bands** — a red → orange → yellow → green
+angular gradient runs the length of the sweep, so the fill's tip hue reflects
+which of the five fitness bands the reading sits in (red = lowest, green =
+highest). The colors live in `Theme.levelColors` (indexed by
+`FitnessLevel.rawValue`), with `Theme.levelGradientStops` for the arc gradient
+and `Theme.levelColor(for: fraction)` for the single tip/glow color. The ring's
+glow and the level pill (iPhone `HomeView`, watch `ContentView`) take the
+reading's band color too, so the whole glance shifts hue together. On the
+complication the gauge uses the single band color (`levelColor(for:)`) rather
+than the gradient, since it renders tiny and `widgetAccentable` flattens custom
+colors on tinted faces. This band coloring is a deliberate divergence from the
+canvas's single-accent look — keep the three platforms consistent with each
+other rather than re-deriving from `VO2 Max.dc.html`.
 
 ## Project generation — read this first
 
@@ -116,8 +129,9 @@ threshold tables. Key entry points:
   the position within the active band. All three rings normalize it to an overall
   0…1 fill via `(level.rawValue + fraction) / 5`.
 
-**Design tokens — `Theme`**: the accent color, `label(_:)`/`white(_:)` opacity
-helpers, and `ChartPath.line/area` (Catmull-Rom-style smoothing matching the
+**Design tokens — `Theme`**: the brand accent color, the per-band ring ramp
+(`levelColors` / `levelGradientStops` / `levelColor(for:)`), `label(_:)`/`white(_:)`
+opacity helpers, and `ChartPath.line/area` (Catmull-Rom-style smoothing matching the
 design's chart). Reuse these instead of hardcoding colors or reimplementing curve
 math.
 

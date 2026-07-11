@@ -114,18 +114,20 @@ struct HomeView: View {
     // MARK: - Level + trend
 
     private var levelPill: some View {
-        HStack(spacing: 8) {
+        // Tint the pill to the reading's band, matching the ring's color ramp.
+        let color = level.map { Theme.levelColors[$0.rawValue] } ?? Theme.accent
+        return HStack(spacing: 8) {
             Circle()
-                .fill(Theme.accent)
+                .fill(color)
                 .frame(width: 7, height: 7)
                 .accessibilityHidden(true)
             Text(level?.name ?? "")
                 .font(.volo(15, weight: .semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(color)
         }
         .padding(.vertical, 9)
         .padding(.horizontal, 16)
-        .background(Theme.accent.opacity(0.14), in: Capsule())
+        .background(color.opacity(0.14), in: Capsule())
     }
 
     @ViewBuilder

@@ -61,6 +61,35 @@ enum Theme {
     /// Apple green — #30D158.
     static let accent = Color(red: 48 / 255, green: 209 / 255, blue: 88 / 255)
 
+    /// Per-band ring colors — a red → orange → yellow → green ramp running from
+    /// the lowest fitness band to the highest. Indexed by `FitnessLevel.rawValue`
+    /// (0…4). Feeds the Activity-ring gradient and the reading's glow so the ring
+    /// shifts hue with where the reading sits across the five bands.
+    static let levelColors: [Color] = [
+        Color(red: 255 / 255, green: 59 / 255, blue: 48 / 255),   // low — red     #FF3B30
+        Color(red: 255 / 255, green: 149 / 255, blue: 0 / 255),   // orange        #FF9500
+        Color(red: 255 / 255, green: 214 / 255, blue: 10 / 255),  // yellow        #FFD60A
+        Color(red: 156 / 255, green: 219 / 255, blue: 51 / 255),  // yellow-green  #9CDB33
+        accent,                                                   // high — green  #30D158
+    ]
+
+    /// The ring's angular-gradient stops: red at the arc start (lowest band)
+    /// through to green at the end (highest band), spread evenly across the sweep.
+    static var levelGradientStops: [Gradient.Stop] {
+        let last = Double(levelColors.count - 1)
+        return levelColors.enumerated().map { index, color in
+            Gradient.Stop(color: color, location: Double(index) / last)
+        }
+    }
+
+    /// The band color for a reading at `fraction` (0…1 across all five bands) —
+    /// used for the ring's glow so it matches the color at the arc's tip.
+    static func levelColor(for fraction: Double) -> Color {
+        let clamped = min(max(fraction, 0), 1)
+        let index = min(Int(clamped * Double(levelColors.count)), levelColors.count - 1)
+        return levelColors[index]
+    }
+
     /// Secondary label tone — rgba(235, 235, 245, opacity).
     static func label(_ opacity: Double) -> Color {
         Color(red: 235 / 255, green: 235 / 255, blue: 245 / 255).opacity(opacity)
