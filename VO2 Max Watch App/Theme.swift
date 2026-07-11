@@ -70,18 +70,6 @@ enum Theme {
     static func white(_ opacity: Double) -> Color {
         Color.white.opacity(opacity)
     }
-
-    /// Opacity ramp for ring segments at or below the active level, brightest at
-    /// the active segment: active, then 0.72, 0.54, 0.38, 0.28 going down.
-    private static let segmentRamp: [Double] = [1.0, 0.72, 0.54, 0.38, 0.28]
-
-    /// Color for ring segment `index` when the user's level is `active`:
-    /// accent with a falling opacity ramp up to the active segment, then
-    /// faint white for segments not yet reached.
-    static func segmentColor(index: Int, active: Int) -> Color {
-        guard index <= active else { return white(0.07) }
-        return accent.opacity(segmentRamp[min(active - index, segmentRamp.count - 1)])
-    }
 }
 
 /// Smoothed chart paths matching the design's Catmull-Rom-style interpolation

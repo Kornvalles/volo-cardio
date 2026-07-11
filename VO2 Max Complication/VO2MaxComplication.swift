@@ -88,6 +88,7 @@ struct VO2ComplicationEntryView: View {
         Image(systemName: "lock.fill")
             .font(.system(size: 18, weight: .semibold))
             .foregroundStyle(Theme.accent)
+            .widgetAccentable()
             .widgetLabel("Volo Premium")
     }
 
@@ -96,6 +97,7 @@ struct VO2ComplicationEntryView: View {
             Image(systemName: "lock.fill")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(Theme.accent)
+                .widgetAccentable()
             VStack(alignment: .leading, spacing: 2) {
                 Text("Volo Premium")
                     .font(.system(size: 13, weight: .semibold))
@@ -124,6 +126,9 @@ struct VO2ComplicationEntryView: View {
                     .stroke(Theme.accent, style: StrokeStyle(lineWidth: s * 0.08, lineCap: .round))
                     .rotationEffect(.degrees(135))
                     .padding(s * 0.04)
+                    // On a tinted watch face the fill inherits the face's bright tint;
+                    // the track circle above stays in the dimmer companion tint.
+                    .widgetAccentable()
                 // Single large number filling the dial — the tiny "VO₂" caption
                 // was illegible at this size and only shrank the reading.
                 Text(wholeText)
@@ -133,6 +138,7 @@ struct VO2ComplicationEntryView: View {
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .padding(.horizontal, s * 0.18)
+                    .widgetAccentable()
             }
             .frame(width: s, height: s)
         }
@@ -149,6 +155,7 @@ struct VO2ComplicationEntryView: View {
                 .monospacedDigit()
                 .foregroundStyle(.white)
                 .minimumScaleFactor(0.6)
+                .widgetAccentable()
             Text("VO₂ MAX")
                 .font(.system(size: 7))
                 .tracking(0.3)
@@ -173,6 +180,7 @@ struct VO2ComplicationEntryView: View {
                     + Text(" MAX").font(.system(size: 11, weight: .bold)))
                     .tracking(11 * 0.1)
                     .foregroundStyle(Theme.accent)
+                    .widgetAccentable()
                 Spacer()
                 Text(entry.level?.compactName ?? "No reading")
                     .font(.system(size: 11))
@@ -185,6 +193,7 @@ struct VO2ComplicationEntryView: View {
                         .font(.system(size: 26, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(.white)
+                        .widgetAccentable()
                     Text("ml/kg·min")
                         .font(.system(size: 10))
                         .foregroundStyle(Theme.label(0.45))
@@ -193,6 +202,7 @@ struct VO2ComplicationEntryView: View {
                 sparkline
                     .frame(width: 56, height: 26)
                     .accessibilityHidden(true)
+                    .widgetAccentable()
             }
         }
         .accessibilityElement(children: .ignore)
