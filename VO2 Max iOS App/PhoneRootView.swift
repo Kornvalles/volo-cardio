@@ -1,14 +1,22 @@
 import SwiftUI
 
 /// Root of the iPhone app: the four design screens (Home, Levels, Trends,
-/// Profile) behind a floating glass tab bar. Home can also push into Levels or
-/// Trends with a back pill; the tab bar always clears that pushed state.
+/// Profile).
+///
+/// On iOS 26+ these sit in a native `TabView`, which earns the system Liquid
+/// Glass tab bar (and scroll-to-minimize) for free; there the Home navigation
+/// rows simply switch tabs. On iOS 17–25 we keep the hand-built floating
+/// `GlassTabBar`, where Home instead *pushes* into Levels/Trends with a back
+/// pill. Both paths share one per-tab content builder (`screen(_:)`).
 struct PhoneRootView: View {
     @EnvironmentObject var health: HealthKitManager
     @EnvironmentObject var profile: ProfileStore
     @EnvironmentObject var subscription: SubscriptionStore
 
     @State private var tab: AppTab = Self.initialTab
+    /// Legacy-path only: Levels/Trends were reached by pushing from Home (shows
+    /// the back pill). The native `TabView` treats them as peer tabs, so this
+    /// stays false there.
     @State private var fromHome = false
 
     /// Debug aid: launch with "-screen 1|2|3" to open on Levels/Trends/Profile.
@@ -28,7 +36,11 @@ struct PhoneRootView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            tabbed
+            if #available(iOS 26.0, *) {
+                nativeTabs
+            } else {
+                legacyTabs
+            }
         }
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
@@ -37,9 +49,36 @@ struct PhoneRootView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    private var tabbed: some View {
+    // MARK: iOS 26+ — native TabView with system Liquid Glass
+
+    /// The system tab bar renders its own glass and owns selection tint, so tab
+    /// items are SF Symbols (the bespoke `Icons` marks stroke a fixed color and
+    /// would ignore that tint — they remain in the legacy `GlassTabBar`).
+    @available(iOS 26.0, *)
+    private var nativeTabs: some View {
+        TabView(selection: $tab) {
+            Tab("Home", systemImage: "house.fill", value: AppTab.home) {
+                screen(.home)
+            }
+            Tab("Levels", systemImage: "chart.bar.fill", value: AppTab.levels) {
+                screen(.levels)
+            }
+            Tab("Trends", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.trends) {
+                screen(.trends)
+            }
+            Tab("Profile", systemImage: "person.fill", value: AppTab.profile) {
+                screen(.profile)
+            }
+        }
+        // Content scrolls under the bar, letting it minimize into glass.
+        .tabBarMinimizeBehavior(.onScrollDown)
+    }
+
+    // MARK: iOS 17–25 — hand-built floating tab bar
+
+    private var legacyTabs: some View {
         ZStack {
-            content
+            screen(tab)
                 .id(tab)
                 .transition(.asymmetric(
                     insertion: .offset(x: 30).combined(with: .opacity),
@@ -52,14 +91,16 @@ struct PhoneRootView: View {
         }
     }
 
+    // MARK: Shared per-tab content
+
     @ViewBuilder
-    private var content: some View {
-        switch tab {
+    private func screen(_ t: AppTab) -> some View {
+        switch t {
         case .home:
             if health.latestVO2Max != nil {
                 HomeView(onProfile: { select(.profile) },
-                         onLevels: { push(.levels) },
-                         onTrends: { push(.trends) })
+                         onLevels: { openFromHome(.levels) },
+                         onTrends: { openFromHome(.trends) })
             } else {
                 // No reading yet: keep the tab bar (and the paywall behind
                 // Levels/Trends/Profile) reachable instead of blocking the
@@ -73,6 +114,16 @@ struct PhoneRootView: View {
             gated(.trends) { HistoryView(showBack: fromHome, onBack: { goHome() }) }
         case .profile:
             gated(.profile) { ProfileView() }
+        }
+    }
+
+    /// Home's Levels/Trends rows: switch tabs on the native path (they are peer
+    /// tabs), or push with a back pill on the legacy path.
+    private func openFromHome(_ destination: AppTab) {
+        if #available(iOS 26.0, *) {
+            select(destination)
+        } else {
+            push(destination)
         }
     }
 
