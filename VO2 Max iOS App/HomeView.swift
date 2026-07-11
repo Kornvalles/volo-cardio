@@ -86,7 +86,10 @@ struct HomeView: View {
     }
 
     private var kicker: some View {
-        VStack(spacing: 6) {
+        // Leading-aligned under the "Cardio Fitness" nav title (native path) to
+        // match Levels/Trends/Profile; centered above the ring on the legacy
+        // path, where it sits under the centered brand row as originally designed.
+        VStack(alignment: inNavStack ? .leading : .center, spacing: 6) {
             if !inNavStack {
                 Text("CARDIO FITNESS")
                     .font(.volo(13, weight: .semibold))
@@ -97,7 +100,7 @@ struct HomeView: View {
                 .font(.volo(15))
                 .foregroundStyle(Theme.label(0.55))
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: inNavStack ? .leading : .center)
         .accessibilityElement(children: .combine)
     }
 
