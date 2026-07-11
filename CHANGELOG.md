@@ -6,30 +6,24 @@ follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## 1.0.2 — 2026-07-11
 
-### Added
-- **Color-coded fitness ring.** The ring now runs a red → orange → yellow →
-  green gradient across the five fitness levels, so a glance tells you where you
-  land. The glow and the level pill pick up the matching color on both iPhone
-  and Apple Watch, and the app icon has been refreshed to match.
-- **Full-screen ring on Apple Watch.** The glance now fills the whole display,
-  edge to edge, with clearer, easier-to-read numbers — scroll down for the
-  five-level scale.
-- **Liquid Glass design (iOS 26).** Translucent tab bar, large navigation
-  titles, glass buttons, and a refreshed purchase sheet.
-- **On-device trend insight.** A private, on-device summary of your six-month
-  trend, with caching and an on-demand Regenerate (behind a Profile
-  “Experimental” toggle).
-- **Finger-scrubbing on the Trends chart** to read any point in your history.
+This update brings a fresh look and smarter insight into your cardio fitness.
 
-### Changed
-- Reworked the level ring into a native Activity-ring style — a single thick,
-  round-capped 270° arc — shared consistently across iPhone, watch, and the
-  complication, replacing the earlier five-segment arc.
-- Steadier trend calculations via a deterministic history normalizer.
+- **A more expressive fitness ring** — Your cardio fitness ring is now
+  color-coded, shifting from red through orange and yellow to green, so a single
+  glance shows where you stand across the five fitness levels. On Apple Watch,
+  the ring fills the entire display, edge to edge, with bigger, clearer numbers.
+- **Redesigned for iOS 26** — On iOS 26, Volo adopts Apple's new Liquid Glass
+  design, with a floating glass tab bar and refined navigation throughout. On
+  earlier versions, the familiar look is unchanged.
+- **Smarter Trends** — A new insight summarizes how your VO₂ Max is trending,
+  right on the History screen. It's generated entirely on your device — your
+  health data never leaves your iPhone.
+- **More accurate history** — Improved normalization gives you a cleaner, more
+  reliable 6-month, 1-year, and all-time view of your fitness.
+- **Accessibility & polish** — Readings now refresh live as they arrive, plus
+  full Dynamic Type support, higher contrast, and improved VoiceOver.
 
-### Fixed
-- Live refresh when returning to the app, plus Dynamic Type, contrast, and
-  VoiceOver improvements across the app.
+Thanks for using Volo!
 
 ## 1.0.1 — First TestFlight
 
