@@ -7,6 +7,10 @@ struct ProfileView: View {
     @EnvironmentObject var health: HealthKitManager
     @EnvironmentObject var profile: ProfileStore
     @Environment(\.openURL) private var openURL
+    /// When hosted in a `NavigationStack` (iOS 26 native tab path), the "Profile"
+    /// nav title supplies the heading, so the in-content title is omitted; the
+    /// subtitle stays for context.
+    var inNavStack: Bool = false
 
     private var effSex: Biosex { profile.effectiveSex(healthSex: health.biologicalSex) }
     private var effAge: Int { profile.effectiveAge(healthAge: health.age) }
@@ -47,10 +51,12 @@ struct ProfileView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Profile")
-                .font(.volo(28, weight: .bold))
-                .tracking(28 * -0.02)
-                .foregroundStyle(.white)
+            if !inNavStack {
+                Text("Profile")
+                    .font(.volo(28, weight: .bold))
+                    .tracking(28 * -0.02)
+                    .foregroundStyle(.white)
+            }
             Text("The data Volo uses for your level")
                 .font(.volo(15))
                 .foregroundStyle(Theme.label(0.55))

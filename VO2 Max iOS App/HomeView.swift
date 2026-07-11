@@ -11,6 +11,12 @@ struct HomeView: View {
     var onProfile: () -> Void
     var onLevels: () -> Void
     var onTrends: () -> Void
+    /// When hosted in a `NavigationStack` (iOS 26 native tab path), the standard
+    /// large "Cardio Fitness" nav title supplies the heading, so the in-content
+    /// brand row and the "CARDIO FITNESS" kicker line are omitted to avoid a
+    /// duplicate title. The Profile shortcut is dropped too — Profile is a peer
+    /// tab there.
+    var inNavStack: Bool = false
 
     private var sex: Biosex { profile.effectiveSex(healthSex: health.biologicalSex) }
     private var age: Int { profile.effectiveAge(healthAge: health.age) }
@@ -21,8 +27,10 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                brandRow
-                    .padding(.bottom, 26)
+                if !inNavStack {
+                    brandRow
+                        .padding(.bottom, 26)
+                }
 
                 kicker
                     .padding(.bottom, 28)
@@ -79,10 +87,12 @@ struct HomeView: View {
 
     private var kicker: some View {
         VStack(spacing: 6) {
-            Text("CARDIO FITNESS")
-                .font(.volo(13, weight: .semibold))
-                .tracking(13 * 0.14)
-                .foregroundStyle(Theme.white(0.5))
+            if !inNavStack {
+                Text("CARDIO FITNESS")
+                    .font(.volo(13, weight: .semibold))
+                    .tracking(13 * 0.14)
+                    .foregroundStyle(Theme.white(0.5))
+            }
             Text(updatedText)
                 .font(.volo(15))
                 .foregroundStyle(Theme.label(0.55))

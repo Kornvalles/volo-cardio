@@ -58,20 +58,33 @@ struct PhoneRootView: View {
     private var nativeTabs: some View {
         TabView(selection: $tab) {
             Tab("Home", systemImage: "house.fill", value: AppTab.home) {
-                screen(.home)
+                navScreen(.home, title: "Cardio Fitness")
             }
             Tab("Levels", systemImage: "chart.bar.fill", value: AppTab.levels) {
-                screen(.levels)
+                navScreen(.levels, title: "Levels")
             }
             Tab("Trends", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.trends) {
-                screen(.trends)
+                navScreen(.trends, title: "Trends")
             }
             Tab("Profile", systemImage: "person.fill", value: AppTab.profile) {
-                screen(.profile)
+                navScreen(.profile, title: "Profile")
             }
         }
         // Content scrolls under the bar, letting it minimize into glass.
         .tabBarMinimizeBehavior(.onScrollDown)
+    }
+
+    /// Wraps a tab's content in a `NavigationStack` so it earns a standard large
+    /// title that collapses to inline on scroll — and, on iOS 26, the scroll-edge
+    /// Liquid Glass under the bar. The screen suppresses its own in-content title
+    /// via `inNavStack` so the heading isn't duplicated.
+    @available(iOS 26.0, *)
+    private func navScreen(_ t: AppTab, title: String) -> some View {
+        NavigationStack {
+            screen(t, inNavStack: true)
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.large)
+        }
     }
 
     // MARK: iOS 17–25 — hand-built floating tab bar
@@ -94,13 +107,14 @@ struct PhoneRootView: View {
     // MARK: Shared per-tab content
 
     @ViewBuilder
-    private func screen(_ t: AppTab) -> some View {
+    private func screen(_ t: AppTab, inNavStack: Bool = false) -> some View {
         switch t {
         case .home:
             if health.latestVO2Max != nil {
                 HomeView(onProfile: { select(.profile) },
                          onLevels: { openFromHome(.levels) },
-                         onTrends: { openFromHome(.trends) })
+                         onTrends: { openFromHome(.trends) },
+                         inNavStack: inNavStack)
             } else {
                 // No reading yet: keep the tab bar (and the paywall behind
                 // Levels/Trends/Profile) reachable instead of blocking the
@@ -109,11 +123,13 @@ struct PhoneRootView: View {
                 HealthGateView()
             }
         case .levels:
+            // Levels keeps its in-content headline (the user's dynamic level),
+            // which isn't a duplicate of the "Levels" nav title.
             gated(.levels) { CategoryView(showBack: fromHome, onBack: { goHome() }) }
         case .trends:
-            gated(.trends) { HistoryView(showBack: fromHome, onBack: { goHome() }) }
+            gated(.trends) { HistoryView(showBack: fromHome, onBack: { goHome() }, inNavStack: inNavStack) }
         case .profile:
-            gated(.profile) { ProfileView() }
+            gated(.profile) { ProfileView(inNavStack: inNavStack) }
         }
     }
 
