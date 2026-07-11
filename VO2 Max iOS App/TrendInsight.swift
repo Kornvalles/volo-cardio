@@ -235,9 +235,15 @@ final class InsightEngine: ObservableObject {
         if !forceRegenerate, lastBrief == facts.brief {
             guard modeChanged else { return }
             if cachingEnabled, let cached = InsightCache.lookup(facts.brief) {
+                // Invalidate any in-flight generation for this brief so it can't
+                // land later and clobber the cached result we're showing now.
+                currentToken += 1
+                generationTask?.cancel()
                 usingModel = true
                 state = .ready(headline: cached.headline, detail: cached.detail)
             }
+            // No cache to serve: let any in-flight generation finish — with
+            // caching now on it will publish and persist normally.
             return
         }
 
