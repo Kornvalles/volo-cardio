@@ -151,37 +151,54 @@ struct PaywallSheet: View {
     @State private var retrying = false
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    header
-                    benefits.padding(.bottom, 26)
-                    plans.padding(.bottom, 14)
-                    if let message = subscription.errorMessage {
-                        Text(message)
-                            .font(.volo(13))
-                            .foregroundStyle(Color(red: 1, green: 0.42, blue: 0.42))
-                            .padding(.bottom, 12)
-                    }
-                    if !planOptions.isEmpty {
-                        subscribeButton.padding(.bottom, 14)
-                    }
-                    footer
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 20)
-                .padding(.bottom, 32)
+        sheetContent
+            .preferredColorScheme(.dark)
+            .presentationDragIndicator(.visible)
+            .onChange(of: subscription.isSubscribed) { _, active in
+                if active { dismiss() }
             }
-            .scrollIndicators(.hidden)
+            .onChange(of: planOptions.map(\.id)) { _, _ in syncSelection() }
+            .onAppear { syncSelection() }
+    }
+
+    /// On iOS 26 the sheet keeps the system's Liquid Glass background — no custom
+    /// fill — per Apple's "remove custom backgrounds from sheets" guidance, which
+    /// also earns the increased corner radius and edge treatment. On iOS 17–25 it
+    /// keeps the pure-black surface behind the scroll content.
+    @ViewBuilder
+    private var sheetContent: some View {
+        if #available(iOS 26.0, *) {
+            scrollBody
+        } else {
+            ZStack {
+                Color.black.ignoresSafeArea()
+                scrollBody
+            }
         }
-        .preferredColorScheme(.dark)
-        .presentationDragIndicator(.visible)
-        .onChange(of: subscription.isSubscribed) { _, active in
-            if active { dismiss() }
+    }
+
+    private var scrollBody: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                benefits.padding(.bottom, 26)
+                plans.padding(.bottom, 14)
+                if let message = subscription.errorMessage {
+                    Text(message)
+                        .font(.volo(13))
+                        .foregroundStyle(Color(red: 1, green: 0.42, blue: 0.42))
+                        .padding(.bottom, 12)
+                }
+                if !planOptions.isEmpty {
+                    subscribeButton.padding(.bottom, 14)
+                }
+                footer
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 20)
+            .padding(.bottom, 32)
         }
-        .onChange(of: planOptions.map(\.id)) { _, _ in syncSelection() }
-        .onAppear { syncSelection() }
+        .scrollIndicators(.hidden)
     }
 
     /// One row in the plan picker — a real StoreKit product, or a DEBUG
