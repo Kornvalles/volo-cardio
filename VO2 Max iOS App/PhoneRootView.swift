@@ -123,9 +123,7 @@ struct PhoneRootView: View {
                 HealthGateView()
             }
         case .levels:
-            // Levels keeps its in-content headline (the user's dynamic level),
-            // which isn't a duplicate of the "Levels" nav title.
-            gated(.levels) { CategoryView(showBack: fromHome, onBack: { goHome() }) }
+            gated(.levels) { CategoryView(showBack: fromHome, onBack: { goHome() }, inNavStack: inNavStack) }
         case .trends:
             gated(.trends) { HistoryView(showBack: fromHome, onBack: { goHome() }, inNavStack: inNavStack) }
         case .profile:
