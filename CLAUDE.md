@@ -144,7 +144,9 @@ independent HealthKit read for the timeline (shares the app's authorization).
 
 ## Assets
 
-App icons are generated programmatically from the design spec, not hand-drawn
-(see the render approach used to produce `Assets.xcassets/AppIcon.appiconset/
-AppIcon.png` in each app target). The accent color is defined as an
-`AccentColor` color set (`#30D158`) in both asset catalogs.
+App icons are generated programmatically, not hand-drawn, by
+`Tools/GenerateAppIcon.swift` — a standalone SwiftUI/`ImageRenderer` script that
+draws the Activity-ring icon (matching the in-app ring) and writes a 1024×1024
+PNG. Regenerate and copy the result into both `Assets.xcassets/AppIcon.appiconset/
+AppIcon.png` files (usage is in the script header). The accent color is defined as
+an `AccentColor` color set (`#30D158`) in both asset catalogs.
