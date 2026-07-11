@@ -37,6 +37,10 @@ struct HistoryView: View {
 
     var showBack: Bool = false
     var onBack: () -> Void = {}
+    /// When hosted in a `NavigationStack` (iOS 26 native tab path), the "Trends"
+    /// nav title supplies the heading, so the in-content "History" title is
+    /// omitted; the one-line subtitle stays for context.
+    var inNavStack: Bool = false
 
     /// Prototype toggle: launch with `-normalizeHistory 1` to feed the chart and
     /// stats through the deterministic `VO2MaxHistory` normalizer instead of the
@@ -95,11 +99,13 @@ struct HistoryView: View {
                         .padding(.bottom, 18)
                 }
 
-                Text("History")
-                    .font(.volo(28, weight: .bold))
-                    .tracking(28 * -0.02)
-                    .foregroundStyle(.white)
-                    .padding(.bottom, 4)
+                if !inNavStack {
+                    Text("History")
+                        .font(.volo(28, weight: .bold))
+                        .tracking(28 * -0.02)
+                        .foregroundStyle(.white)
+                        .padding(.bottom, 4)
+                }
 
                 Text("Your VO₂ Max over time")
                     .font(.volo(15))

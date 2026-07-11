@@ -111,17 +111,33 @@ struct LockedFeatureView: View {
         }
     }
 
+    @ViewBuilder
     private var subscribeButton: some View {
-        Button { showPaywall = true } label: {
-            Text("Subscribe")
-                .font(.volo(17, weight: .semibold))
-                .foregroundStyle(.black)
-                .frame(maxWidth: .infinity)
-                .frame(height: 52)
-                .background(Theme.accent, in: Capsule())
+        if #available(iOS 26.0, *) {
+            // Prominent Liquid Glass CTA — the accent tint carries the brand;
+            // the glass material and capsule come from the style.
+            Button { showPaywall = true } label: {
+                Text("Subscribe")
+                    .font(.volo(17, weight: .semibold))
+                    .foregroundStyle(.black)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glassProminent)
+            .tint(Theme.accent)
+            .controlSize(.large)
+            .padding(.top, 4)
+        } else {
+            Button { showPaywall = true } label: {
+                Text("Subscribe")
+                    .font(.volo(17, weight: .semibold))
+                    .foregroundStyle(.black)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
+                    .background(Theme.accent, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 4)
         }
-        .buttonStyle(.plain)
-        .padding(.top, 4)
     }
 }
 
@@ -135,37 +151,54 @@ struct PaywallSheet: View {
     @State private var retrying = false
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    header
-                    benefits.padding(.bottom, 26)
-                    plans.padding(.bottom, 14)
-                    if let message = subscription.errorMessage {
-                        Text(message)
-                            .font(.volo(13))
-                            .foregroundStyle(Color(red: 1, green: 0.42, blue: 0.42))
-                            .padding(.bottom, 12)
-                    }
-                    if !planOptions.isEmpty {
-                        subscribeButton.padding(.bottom, 14)
-                    }
-                    footer
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 20)
-                .padding(.bottom, 32)
+        sheetContent
+            .preferredColorScheme(.dark)
+            .presentationDragIndicator(.visible)
+            .onChange(of: subscription.isSubscribed) { _, active in
+                if active { dismiss() }
             }
-            .scrollIndicators(.hidden)
+            .onChange(of: planOptions.map(\.id)) { _, _ in syncSelection() }
+            .onAppear { syncSelection() }
+    }
+
+    /// On iOS 26 the sheet keeps the system's Liquid Glass background — no custom
+    /// fill — per Apple's "remove custom backgrounds from sheets" guidance, which
+    /// also earns the increased corner radius and edge treatment. On iOS 17–25 it
+    /// keeps the pure-black surface behind the scroll content.
+    @ViewBuilder
+    private var sheetContent: some View {
+        if #available(iOS 26.0, *) {
+            scrollBody
+        } else {
+            ZStack {
+                Color.black.ignoresSafeArea()
+                scrollBody
+            }
         }
-        .preferredColorScheme(.dark)
-        .presentationDragIndicator(.visible)
-        .onChange(of: subscription.isSubscribed) { _, active in
-            if active { dismiss() }
+    }
+
+    private var scrollBody: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                benefits.padding(.bottom, 26)
+                plans.padding(.bottom, 14)
+                if let message = subscription.errorMessage {
+                    Text(message)
+                        .font(.volo(13))
+                        .foregroundStyle(Color(red: 1, green: 0.42, blue: 0.42))
+                        .padding(.bottom, 12)
+                }
+                if !planOptions.isEmpty {
+                    subscribeButton.padding(.bottom, 14)
+                }
+                footer
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 20)
+            .padding(.bottom, 32)
         }
-        .onChange(of: planOptions.map(\.id)) { _, _ in syncSelection() }
-        .onAppear { syncSelection() }
+        .scrollIndicators(.hidden)
     }
 
     /// One row in the plan picker — a real StoreKit product, or a DEBUG
@@ -366,33 +399,54 @@ struct PaywallSheet: View {
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 
+    @ViewBuilder
     private var subscribeButton: some View {
         let plan = planOptions.first { $0.id == selectedID }
         let busy = subscription.purchasing != nil
-        return Button {
-            guard let plan else { return }
-            if let product = plan.product {
-                Task { await subscription.purchase(product) }
-            } else {
-                subscription.debugUnlock()
+        let title = plan?.trial != nil ? "Start free trial" : "Subscribe"
+        if #available(iOS 26.0, *) {
+            // Prominent Liquid Glass CTA; the style supplies the capsule/material
+            // and its own disabled appearance, so no manual background/opacity.
+            Button(action: startPurchase) {
+                subscribeLabel(title: title, busy: busy)
             }
-        } label: {
-            ZStack {
-                if busy {
-                    ProgressView().tint(.black)
-                } else {
-                    Text(plan?.trial != nil ? "Start free trial" : "Subscribe")
-                        .font(.volo(17, weight: .semibold))
-                        .foregroundStyle(.black)
-                }
+            .buttonStyle(.glassProminent)
+            .tint(Theme.accent)
+            .controlSize(.large)
+            .disabled(plan == nil || busy)
+        } else {
+            Button(action: startPurchase) {
+                subscribeLabel(title: title, busy: busy)
+                    .frame(height: 52)
+                    .background(Theme.accent, in: Capsule())
+                    .opacity(plan == nil || busy ? 0.5 : 1)
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: 52)
-            .background(Theme.accent, in: Capsule())
-            .opacity(plan == nil || busy ? 0.5 : 1)
+            .buttonStyle(.plain)
+            .disabled(plan == nil || busy)
         }
-        .buttonStyle(.plain)
-        .disabled(plan == nil || busy)
+    }
+
+    @ViewBuilder
+    private func subscribeLabel(title: String, busy: Bool) -> some View {
+        ZStack {
+            if busy {
+                ProgressView().tint(.black)
+            } else {
+                Text(title)
+                    .font(.volo(17, weight: .semibold))
+                    .foregroundStyle(.black)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func startPurchase() {
+        guard let plan = planOptions.first(where: { $0.id == selectedID }) else { return }
+        if let product = plan.product {
+            Task { await subscription.purchase(product) }
+        } else {
+            subscription.debugUnlock()
+        }
     }
 
     private var footer: some View {

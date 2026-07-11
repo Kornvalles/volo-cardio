@@ -1,14 +1,22 @@
 import SwiftUI
 
 /// Root of the iPhone app: the four design screens (Home, Levels, Trends,
-/// Profile) behind a floating glass tab bar. Home can also push into Levels or
-/// Trends with a back pill; the tab bar always clears that pushed state.
+/// Profile).
+///
+/// On iOS 26+ these sit in a native `TabView`, which earns the system Liquid
+/// Glass tab bar (and scroll-to-minimize) for free; there the Home navigation
+/// rows simply switch tabs. On iOS 17–25 we keep the hand-built floating
+/// `GlassTabBar`, where Home instead *pushes* into Levels/Trends with a back
+/// pill. Both paths share one per-tab content builder (`screen(_:)`).
 struct PhoneRootView: View {
     @EnvironmentObject var health: HealthKitManager
     @EnvironmentObject var profile: ProfileStore
     @EnvironmentObject var subscription: SubscriptionStore
 
     @State private var tab: AppTab = Self.initialTab
+    /// Legacy-path only: Levels/Trends were reached by pushing from Home (shows
+    /// the back pill). The native `TabView` treats them as peer tabs, so this
+    /// stays false there.
     @State private var fromHome = false
 
     /// Debug aid: launch with "-screen 1|2|3" to open on Levels/Trends/Profile.
@@ -28,7 +36,11 @@ struct PhoneRootView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            tabbed
+            if #available(iOS 26.0, *) {
+                nativeTabs
+            } else {
+                legacyTabs
+            }
         }
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
@@ -37,9 +49,49 @@ struct PhoneRootView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    private var tabbed: some View {
+    // MARK: iOS 26+ — native TabView with system Liquid Glass
+
+    /// The system tab bar renders its own glass and owns selection tint, so tab
+    /// items are SF Symbols (the bespoke `Icons` marks stroke a fixed color and
+    /// would ignore that tint — they remain in the legacy `GlassTabBar`).
+    @available(iOS 26.0, *)
+    private var nativeTabs: some View {
+        TabView(selection: $tab) {
+            Tab("Home", systemImage: "house.fill", value: AppTab.home) {
+                navScreen(.home, title: "Cardio Fitness")
+            }
+            Tab("Levels", systemImage: "chart.bar.fill", value: AppTab.levels) {
+                navScreen(.levels, title: "Levels")
+            }
+            Tab("Trends", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.trends) {
+                navScreen(.trends, title: "Trends")
+            }
+            Tab("Profile", systemImage: "person.fill", value: AppTab.profile) {
+                navScreen(.profile, title: "Profile")
+            }
+        }
+        // Content scrolls under the bar, letting it minimize into glass.
+        .tabBarMinimizeBehavior(.onScrollDown)
+    }
+
+    /// Wraps a tab's content in a `NavigationStack` so it earns a standard large
+    /// title that collapses to inline on scroll — and, on iOS 26, the scroll-edge
+    /// Liquid Glass under the bar. The screen suppresses its own in-content title
+    /// via `inNavStack` so the heading isn't duplicated.
+    @available(iOS 26.0, *)
+    private func navScreen(_ t: AppTab, title: String) -> some View {
+        NavigationStack {
+            screen(t, inNavStack: true)
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.large)
+        }
+    }
+
+    // MARK: iOS 17–25 — hand-built floating tab bar
+
+    private var legacyTabs: some View {
         ZStack {
-            content
+            screen(tab)
                 .id(tab)
                 .transition(.asymmetric(
                     insertion: .offset(x: 30).combined(with: .opacity),
@@ -52,14 +104,17 @@ struct PhoneRootView: View {
         }
     }
 
+    // MARK: Shared per-tab content
+
     @ViewBuilder
-    private var content: some View {
-        switch tab {
+    private func screen(_ t: AppTab, inNavStack: Bool = false) -> some View {
+        switch t {
         case .home:
             if health.latestVO2Max != nil {
                 HomeView(onProfile: { select(.profile) },
-                         onLevels: { push(.levels) },
-                         onTrends: { push(.trends) })
+                         onLevels: { openFromHome(.levels) },
+                         onTrends: { openFromHome(.trends) },
+                         inNavStack: inNavStack)
             } else {
                 // No reading yet: keep the tab bar (and the paywall behind
                 // Levels/Trends/Profile) reachable instead of blocking the
@@ -68,11 +123,21 @@ struct PhoneRootView: View {
                 HealthGateView()
             }
         case .levels:
-            gated(.levels) { CategoryView(showBack: fromHome, onBack: { goHome() }) }
+            gated(.levels) { CategoryView(showBack: fromHome, onBack: { goHome() }, inNavStack: inNavStack) }
         case .trends:
-            gated(.trends) { HistoryView(showBack: fromHome, onBack: { goHome() }) }
+            gated(.trends) { HistoryView(showBack: fromHome, onBack: { goHome() }, inNavStack: inNavStack) }
         case .profile:
-            gated(.profile) { ProfileView() }
+            gated(.profile) { ProfileView(inNavStack: inNavStack) }
+        }
+    }
+
+    /// Home's Levels/Trends rows: switch tabs on the native path (they are peer
+    /// tabs), or push with a back pill on the legacy path.
+    private func openFromHome(_ destination: AppTab) {
+        if #available(iOS 26.0, *) {
+            select(destination)
+        } else {
+            push(destination)
         }
     }
 
@@ -138,14 +203,24 @@ private struct HealthGateView: View {
                     .foregroundStyle(Theme.label(0.55))
                     .multilineTextAlignment(.center)
                     .padding(.top, 4)
-                Button {
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        UIApplication.shared.open(url)
+                Group {
+                    if #available(iOS 26.0, *) {
+                        // Secondary Liquid Glass control; neutral glass with the
+                        // accent carried by the tinted label.
+                        Button(action: openSettings) {
+                            Text("Open Settings")
+                                .font(.volo(15, weight: .semibold))
+                        }
+                        .buttonStyle(.glass)
+                        .tint(Theme.accent)
+                    } else {
+                        Button(action: openSettings) {
+                            Text("Open Settings")
+                                .font(.volo(15, weight: .semibold))
+                                .foregroundStyle(Theme.accent)
+                        }
+                        .buttonStyle(.plain)
                     }
-                } label: {
-                    Text("Open Settings")
-                        .font(.volo(15, weight: .semibold))
-                        .foregroundStyle(Theme.accent)
                 }
                 .padding(.top, 8)
             } else {
@@ -161,6 +236,12 @@ private struct HealthGateView: View {
         .task {
             try? await Task.sleep(nanoseconds: 4_000_000_000)
             timedOut = true
+        }
+    }
+
+    private func openSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url)
         }
     }
 }

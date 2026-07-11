@@ -10,6 +10,11 @@ struct CategoryView: View {
 
     var showBack: Bool = false
     var onBack: () -> Void = {}
+    /// When hosted in a `NavigationStack` (iOS 26 native tab path), the "Levels"
+    /// nav title supplies the heading, so the big in-content level headline is
+    /// dropped and the descriptive line under it serves as the subtitle — matching
+    /// Trends and Profile. The active band in the scale still marks the result.
+    var inNavStack: Bool = false
 
     private var value: Double { health.latestVO2Max ?? 0 }
     private var sex: Biosex { profile.effectiveSex(healthSex: health.biologicalSex) }
@@ -31,16 +36,18 @@ struct CategoryView: View {
                         .padding(.bottom, 18)
                 }
 
-                Text("Your fitness level is")
-                    .font(.volo(15))
-                    .foregroundStyle(Theme.label(0.55))
-                    .padding(.bottom, 4)
+                if !inNavStack {
+                    Text("Your fitness level is")
+                        .font(.volo(15))
+                        .foregroundStyle(Theme.label(0.55))
+                        .padding(.bottom, 4)
 
-                Text(level.name)
-                    .font(.volo(38, weight: .bold))
-                    .tracking(38 * -0.02)
-                    .foregroundStyle(.white)
-                    .padding(.bottom, 6)
+                    Text(level.name)
+                        .font(.volo(38, weight: .bold))
+                        .tracking(38 * -0.02)
+                        .foregroundStyle(.white)
+                        .padding(.bottom, 6)
+                }
 
                 description
                     .padding(.bottom, 32)
