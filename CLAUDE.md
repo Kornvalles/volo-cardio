@@ -119,8 +119,7 @@ threshold tables. Key entry points:
 **Design tokens — `Theme`**: the accent color, `label(_:)`/`white(_:)` opacity
 helpers, and `ChartPath.line/area` (Catmull-Rom-style smoothing matching the
 design's chart). Reuse these instead of hardcoding colors or reimplementing curve
-math. (`segmentColor(index:active:)` still exists but is now unused — the rings
-dropped the per-segment brightness ramp in the Activity-ring rework.)
+math.
 
 **Data — `HealthKitManager`** (`ObservableObject`, injected via
 `.environmentObject`): requests read access to `vo2Max`, date of birth, and
