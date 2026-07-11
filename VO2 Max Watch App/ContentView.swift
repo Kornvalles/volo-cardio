@@ -17,25 +17,19 @@ struct ContentView: View {
             Color.black.ignoresSafeArea()
 
             if let value = health.latestVO2Max, let level {
-                // A two-part scroll: the ring fills the first screen; scrolling
-                // down (crown or swipe) reveals the five-level scale.
-                GeometryReader { proxy in
-                    ScrollView {
-                        VStack(spacing: 10) {
-                            ringGlance(value: value, level: level)
-                                .frame(width: proxy.size.width, height: proxy.size.height)
-                                .overlay(alignment: .bottom) {
-                                    Image(systemName: "chevron.compact.down")
-                                        .font(.system(size: 17, weight: .semibold))
-                                        .foregroundStyle(Theme.label(0.35))
-                                        .accessibilityHidden(true)
-                                }
+                // Two discrete vertical pages: the ring glance, then the level
+                // scale. The Digital Crown snaps between full screens.
+                TabView {
+                    ringGlance(value: value, level: level)
 
-                            levelsSection(value: value, activeLevel: level)
-                                .padding(.bottom, 6)
-                        }
+                    ScrollView {
+                        levelsSection(value: value, activeLevel: level)
+                            .padding(.horizontal, 4)
+                            .padding(.top, 6)
+                            .padding(.bottom, 6)
                     }
                 }
+                .tabViewStyle(.verticalPage)
             } else {
                 emptyState
             }
