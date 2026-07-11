@@ -17,11 +17,80 @@ struct ContentView: View {
             Color.black.ignoresSafeArea()
 
             if let value = health.latestVO2Max, let level {
-                ringGlance(value: value, level: level)
+                // A two-part scroll: the ring fills the first screen; scrolling
+                // down (crown or swipe) reveals the five-level scale.
+                GeometryReader { proxy in
+                    ScrollView {
+                        VStack(spacing: 10) {
+                            ringGlance(value: value, level: level)
+                                .frame(width: proxy.size.width, height: proxy.size.height)
+                                .overlay(alignment: .bottom) {
+                                    Image(systemName: "chevron.compact.down")
+                                        .font(.system(size: 17, weight: .semibold))
+                                        .foregroundStyle(Theme.label(0.35))
+                                        .accessibilityHidden(true)
+                                }
+
+                            levelsSection(value: value, activeLevel: level)
+                                .padding(.bottom, 6)
+                        }
+                    }
+                }
             } else {
                 emptyState
             }
         }
+    }
+
+    // MARK: - Levels scale (scrolled below the glance)
+
+    private func levelsSection(value: Double, activeLevel: FitnessLevel) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("LEVELS")
+                .font(.system(size: 12, weight: .semibold))
+                .tracking(12 * 0.12)
+                .foregroundStyle(Theme.label(0.5))
+                .padding(.leading, 4)
+
+            ForEach(VO2MaxClassifier.bands(for: health.biologicalSex, age: health.age)) { band in
+                levelRow(band, value: value, activeLevel: activeLevel)
+            }
+        }
+    }
+
+    private func levelRow(_ band: FitnessBandDisplay, value: Double, activeLevel: FitnessLevel) -> some View {
+        let isActive = band.level == activeLevel
+        return HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(band.level.name)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(isActive ? Theme.accent : .white)
+                Text(band.rangeLabel)
+                    .font(.system(size: 12))
+                    .monospacedDigit()
+                    .foregroundStyle(isActive ? Theme.accent.opacity(0.8) : Theme.label(0.5))
+            }
+            Spacer(minLength: 4)
+            if isActive {
+                Text(value, format: .number.precision(.fractionLength(1)))
+                    .font(.system(size: 15, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.accent)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(isActive ? Theme.accent.opacity(0.16) : Theme.white(0.06),
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay {
+            if isActive {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(Theme.accent.opacity(0.45), lineWidth: 1)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isActive ? [.isSelected] : [])
     }
 
     /// The native Activity-ring–style glance: a thick, round-capped accent arc
