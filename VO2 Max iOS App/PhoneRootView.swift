@@ -203,14 +203,24 @@ private struct HealthGateView: View {
                     .foregroundStyle(Theme.label(0.55))
                     .multilineTextAlignment(.center)
                     .padding(.top, 4)
-                Button {
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        UIApplication.shared.open(url)
+                Group {
+                    if #available(iOS 26.0, *) {
+                        // Secondary Liquid Glass control; neutral glass with the
+                        // accent carried by the tinted label.
+                        Button(action: openSettings) {
+                            Text("Open Settings")
+                                .font(.volo(15, weight: .semibold))
+                        }
+                        .buttonStyle(.glass)
+                        .tint(Theme.accent)
+                    } else {
+                        Button(action: openSettings) {
+                            Text("Open Settings")
+                                .font(.volo(15, weight: .semibold))
+                                .foregroundStyle(Theme.accent)
+                        }
+                        .buttonStyle(.plain)
                     }
-                } label: {
-                    Text("Open Settings")
-                        .font(.volo(15, weight: .semibold))
-                        .foregroundStyle(Theme.accent)
                 }
                 .padding(.top, 8)
             } else {
@@ -226,6 +236,12 @@ private struct HealthGateView: View {
         .task {
             try? await Task.sleep(nanoseconds: 4_000_000_000)
             timedOut = true
+        }
+    }
+
+    private func openSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url)
         }
     }
 }
