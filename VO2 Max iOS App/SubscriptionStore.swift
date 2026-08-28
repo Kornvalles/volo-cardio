@@ -142,8 +142,31 @@ final class SubscriptionStore: ObservableObject {
         }
     }
 
+    /// Handle the result of the system offer code redemption sheet
+    /// (`.offerCodeRedemption`, presented from the paywall).
+    ///
+    /// A successful redemption entitles the Apple ID to the subscription just
+    /// like a purchase does, and StoreKit emits the transaction on
+    /// `Transaction.updates` — which `listenForTransactions()` already
+    /// finishes. So all we do here is re-check the entitlement (the sheet can
+    /// return before the listener has processed the transaction) and surface
+    /// failures the sheet itself didn't already explain.
+    func handleOfferCodeRedemption(_ result: Result<Void, any Error>) async {
+        switch result {
+        case .success:
+            errorMessage = nil
+            await refreshEntitlement()
+        case .failure(let error):
+            // The sheet reports invalid/expired codes inline; only a genuine
+            // failure reaches us. A dismissal isn't an error.
+            if let storeError = error as? StoreKitError, case .userCancelled = storeError { return }
+            errorMessage = "That code couldn’t be redeemed. Please check it and try again."
+        }
+    }
+
     /// Keep entitlement in sync with renewals, refunds, and purchases made on
-    /// other devices.
+    /// other devices, and with offer codes redeemed outside the app (in the App
+    /// Store or via a redemption URL).
     private func listenForTransactions() -> Task<Void, Never> {
         Task(priority: .background) { [weak self] in
             for await result in Transaction.updates {
