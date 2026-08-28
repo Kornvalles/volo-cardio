@@ -4,6 +4,12 @@ All notable, user-facing changes to **Volo Cardio**. Versions track
 `CFBundleShortVersionString` (the App Store marketing version). Format loosely
 follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 1.0.3 — Unreleased
+
+- **Redeem an offer code** — Have a promo code for Volo Premium? Tap “Redeem
+  code” on the subscribe screen to enter it without leaving the app. Codes you
+  redeem in the App Store now unlock Premium as soon as you come back to Volo.
+
 ## 1.0.2 — 2026-07-11
 
 This update brings a fresh look and smarter insight into your cardio fitness.

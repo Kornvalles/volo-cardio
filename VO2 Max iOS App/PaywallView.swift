@@ -9,6 +9,25 @@ enum PaywallLinks {
     static let privacy = URL(string: "https://www.kornval.com/volo/privacy")!
 }
 
+/// "Redeem code" — opens the system offer code redemption sheet
+/// (`.offerCodeRedemption`), so a subscription offer code from App Store Connect
+/// can be redeemed without leaving Volo. The sheet runs the whole flow itself,
+/// including telling the user about invalid or expired codes; the resulting
+/// transaction arrives on `Transaction.updates`.
+struct RedeemCodeButton: View {
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text("Redeem code")
+                .font(.volo(15, weight: .medium))
+                .foregroundStyle(Theme.label(0.55))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Enter a subscription offer code")
+    }
+}
+
 /// The three paid screens, for labeling the gate.
 enum PremiumFeature {
     case levels, trends, profile
@@ -40,6 +59,7 @@ struct LockedFeatureView: View {
 
     @EnvironmentObject var subscription: SubscriptionStore
     @State private var showPaywall = false
+    @State private var showRedeem = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -68,14 +88,26 @@ struct LockedFeatureView: View {
 
                 subscribeButton
 
-                Button {
-                    Task { await subscription.restore() }
-                } label: {
-                    Text("Restore purchase")
-                        .font(.volo(15, weight: .medium))
-                        .foregroundStyle(Theme.label(0.55))
+                VStack(spacing: 12) {
+                    Button {
+                        Task { await subscription.restore() }
+                    } label: {
+                        Text("Restore purchase")
+                            .font(.volo(15, weight: .medium))
+                            .foregroundStyle(Theme.label(0.55))
+                    }
+                    .buttonStyle(.plain)
+
+                    RedeemCodeButton { showRedeem = true }
+
+                    if let message = subscription.errorMessage {
+                        Text(message)
+                            .font(.volo(13))
+                            .foregroundStyle(Color(red: 1, green: 0.42, blue: 0.42))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                .buttonStyle(.plain)
             }
             .frame(maxWidth: .infinity)
             Spacer(minLength: 0)
@@ -86,6 +118,9 @@ struct LockedFeatureView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .sheet(isPresented: $showPaywall) {
             PaywallSheet()
+        }
+        .offerCodeRedemption(isPresented: $showRedeem) { result in
+            Task { await subscription.handleOfferCodeRedemption(result) }
         }
         #if DEBUG
         // Debug aid: launch with "-openPaywall 1" to present the purchase sheet
@@ -149,6 +184,7 @@ struct PaywallSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selectedID: String?
     @State private var retrying = false
+    @State private var showRedeem = false
 
     var body: some View {
         sheetContent
@@ -159,6 +195,9 @@ struct PaywallSheet: View {
             }
             .onChange(of: planOptions.map(\.id)) { _, _ in syncSelection() }
             .onAppear { syncSelection() }
+            .offerCodeRedemption(isPresented: $showRedeem) { result in
+                Task { await subscription.handleOfferCodeRedemption(result) }
+            }
     }
 
     /// On iOS 26 the sheet keeps the system's Liquid Glass background — no custom
@@ -459,6 +498,8 @@ struct PaywallSheet: View {
                     .foregroundStyle(Theme.label(0.6))
             }
             .buttonStyle(.plain)
+
+            RedeemCodeButton { showRedeem = true }
 
             Text(disclosureText)
                 .font(.volo(11))
