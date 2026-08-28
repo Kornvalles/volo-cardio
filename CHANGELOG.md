@@ -4,7 +4,7 @@ All notable, user-facing changes to **Volo Cardio**. Versions track
 `CFBundleShortVersionString` (the App Store marketing version). Format loosely
 follows [Keep a Changelog](https://keepachangelog.com/).
 
-## 1.0.3 — Unreleased
+## 1.0.4 — Unreleased
 
 - **Redeem an offer code** — Have a promo code for Volo Premium? Tap “Redeem
   code” on the subscribe screen to enter it without leaving the app. Codes you

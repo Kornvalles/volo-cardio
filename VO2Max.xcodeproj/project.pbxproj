@@ -320,8 +320,8 @@
 			projectRoot = "";
 			targets = (
 				B37AADBED2AE6BE0FE0BDA04 /* VO2 Max */,
-				CF74277869E69BCB0A20751E /* VO2 Max Complication */,
 				846DA1C2D3A29266B95883ED /* VO2 Max Watch App */,
+				CF74277869E69BCB0A20751E /* VO2 Max Complication */,
 			);
 		};
 /* End PBXProject section */
@@ -428,7 +428,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.3;
+				MARKETING_VERSION = 1.0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kornval.volo.watchkitapp.cfitwidget;
 				PRODUCT_NAME = "Volo Complication";
 				SDKROOT = watchos;
@@ -516,7 +516,7 @@
 				DEVELOPMENT_TEAM = MP6E8CFUU7;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "VO2 Max Watch App/Info.plist";
-				MARKETING_VERSION = 1.0.3;
+				MARKETING_VERSION = 1.0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kornval.volo.watchkitapp;
 				PRODUCT_NAME = Volo;
 				SDKROOT = watchos;
@@ -544,7 +544,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.3;
+				MARKETING_VERSION = 1.0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kornval.volo;
 				PRODUCT_NAME = Volo;
 				SDKROOT = iphoneos;
@@ -564,7 +564,7 @@
 				DEVELOPMENT_TEAM = MP6E8CFUU7;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "VO2 Max Watch App/Info.plist";
-				MARKETING_VERSION = 1.0.3;
+				MARKETING_VERSION = 1.0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kornval.volo.watchkitapp;
 				PRODUCT_NAME = Volo;
 				SDKROOT = watchos;
@@ -651,7 +651,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.3;
+				MARKETING_VERSION = 1.0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kornval.volo;
 				PRODUCT_NAME = Volo;
 				SDKROOT = iphoneos;
@@ -673,7 +673,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.3;
+				MARKETING_VERSION = 1.0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kornval.volo.watchkitapp.cfitwidget;
 				PRODUCT_NAME = "Volo Complication";
 				SDKROOT = watchos;
