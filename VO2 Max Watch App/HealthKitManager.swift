@@ -93,9 +93,17 @@ final class HealthKitManager: ObservableObject {
         guard observerQuery == nil else { return }
         let query = HKObserverQuery(sampleType: vo2MaxType, predicate: nil) { [weak self] _, completionHandler, _ in
             guard let self else { completionHandler(); return }
-            self.fetchLatest()
-            self.fetchHistory()
-            completionHandler()
+            // Complete *after* the reads, not before. `fetchLatest`/`fetchHistory`
+            // are fire-and-forget `Task`s, so calling the handler straight after
+            // them told HealthKit we were done while the queries were still in
+            // flight — harmless in the foreground, but on a background delivery
+            // the app can be suspended mid-read, and an observer that keeps
+            // failing to finish makes HealthKit back off and stop delivering.
+            Task {
+                await self.fetchLatestAsync()
+                await self.fetchHistoryAsync()
+                completionHandler()
+            }
         }
         observerQuery = query
         healthStore.execute(query)

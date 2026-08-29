@@ -49,7 +49,7 @@ targets:
         CFBundleName: "Volo Cardio"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        NSHealthShareUsageDescription: "Volo Cardio reads your Cardio Fitness (VO2 max) history, age, and biological sex from the Health app to show your current level and how it compares to published research ranges."
+        NSHealthShareUsageDescription: "Volo Cardio reads your Cardio Fitness (VO2 max) history, your workouts, age, and biological sex from the Health app to show your current level, how it compares to published research ranges, and how your recent training volume lines up with your trend."
         NSHealthUpdateUsageDescription: "Volo Cardio only reads your Cardio Fitness data and does not write any data back to the Health app."
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
@@ -61,6 +61,10 @@ targets:
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
+        # Required for `enableBackgroundDelivery` to actually work. Without it
+        # that call fails and HealthKit only delivers while the app is open —
+        # which is what was happening before (the error was discarded).
+        com.apple.developer.healthkit.background-delivery: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kornval.volo
@@ -103,6 +107,10 @@ targets:
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
+        # Shared with the complication extension so both watch processes read
+        # the same cached Premium entitlement (see PremiumCache).
+        com.apple.security.application-groups:
+          - group.com.kornval.volo
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kornval.volo.watchkitapp
@@ -126,6 +134,7 @@ targets:
       - path: "VO2 Max Watch App/VO2MaxClassifier.swift"
       - path: "VO2 Max Watch App/Theme.swift"
       - path: "VO2 Max Watch App/Subscription.swift"
+      - path: "VO2 Max Watch App/PremiumStatus.swift"
     info:
       path: "VO2 Max Complication/Info.plist"
       properties:
@@ -142,6 +151,10 @@ targets:
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
+        # Must match the watch app's group — this is how the extension learns
+        # the entitlement it cannot resolve from StoreKit on its own.
+        com.apple.security.application-groups:
+          - group.com.kornval.volo
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kornval.volo.watchkitapp.cfitwidget

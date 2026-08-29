@@ -13,8 +13,24 @@ enum WidgetHealth {
     static func snapshot(completion: @escaping (VO2Entry) -> Void) {
         // Entitlement drives whether the larger faces render; resolve it first,
         // then read Health.
+        //
+        // This deliberately does NOT ask StoreKit first. `currentEntitlements`
+        // inside a widget extension reads only the watch's local transaction
+        // store, which is normally empty when the subscription was bought on
+        // the iPhone — that empty read used to be interpreted as "not
+        // subscribed" and padlocked paying users. `PremiumCache` instead holds
+        // what the phone (or the watch app) has authoritatively reported, and
+        // fails open while nothing has.
         Task {
-            let premium = await PremiumProduct.hasActiveEntitlement()
+            var premium = PremiumCache.unlocksPaidFaces
+
+            // If nobody has reported yet, StoreKit on this watch is still worth
+            // a try — it can only promote us to unlocked, never lock us out.
+            if PremiumCache.status == .unknown, await PremiumProduct.hasActiveEntitlement() {
+                PremiumCache.status = .premium
+                premium = true
+            }
+
             readSnapshot(isPremium: premium, completion: completion)
         }
     }

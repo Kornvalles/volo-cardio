@@ -5,6 +5,7 @@ import SwiftUI
 /// reached via the Home navigation row it shows a "Home" back pill.
 struct HistoryView: View {
     @EnvironmentObject var health: HealthKitManager
+    @EnvironmentObject var workouts: WorkoutStore
 
     enum HistoryRange: String, CaseIterable, Identifiable {
         case sixMonths = "6M"
@@ -91,6 +92,34 @@ struct HistoryView: View {
         return source.filter { $0.date >= cutoff }
     }
 
+    // MARK: - Training volume
+
+    /// Start of the charted window. For "All" this follows the readings rather
+    /// than the workout history, so the bars never extend past the trend line.
+    private var windowStart: Date {
+        if let months = range.months,
+           let cutoff = Calendar.current.date(byAdding: .month, value: -months, to: Date()) {
+            return cutoff
+        }
+        return points.first?.date ?? Date()
+    }
+
+    /// Every workout inside the selected range.
+    private var rangeSessions: [WorkoutSession] {
+        workouts.sessions.filter { $0.start >= windowStart }
+    }
+
+    /// Outdoor walks, runs, and hikes only — the sessions that actually produce
+    /// a VO₂ Max reading. Used for the side-by-side, where mixing in indoor
+    /// strength work would compare training that cannot move the trend.
+    private var rangeVO2Sessions: [WorkoutSession] {
+        rangeSessions.filter(\.isVO2Producing)
+    }
+
+    private var trainingWeeks: [TrainingWeek] {
+        TrainingLoad.weekly(rangeSessions, from: windowStart, to: Date())
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -124,6 +153,12 @@ struct HistoryView: View {
                     statCards
                         .padding(.top, 30)
 
+                    trainingComparison
+                        .padding(.top, 12)
+
+                    activityBreakdown
+                        .padding(.top, 12)
+
                     if let facts = InsightFacts.make(points: points, rangeLabel: range.spokenLabel,
                                                      sex: health.biologicalSex, age: health.age) {
                         TrendInsightView(facts: facts)
@@ -144,7 +179,10 @@ struct HistoryView: View {
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .scrollIndicators(.hidden)
-        .refreshable { await health.refresh() }
+        .refreshable {
+            await health.refresh()
+            await workouts.refresh()
+        }
         .onChange(of: range) { scrubIndex = nil }
         .sensoryFeedback(trigger: scrubIndex) { _, new in new != nil ? .selection : nil }
         .sensoryFeedback(.selection, trigger: range)
@@ -223,7 +261,8 @@ struct HistoryView: View {
     // MARK: - Chart
 
     private var chart: some View {
-        VStack(spacing: 10) {
+        let weeks = trainingWeeks
+        return VStack(spacing: 10) {
             GeometryReader { geo in
                 let w = geo.size.width
                 let h = geo.size.height
@@ -239,6 +278,11 @@ struct HistoryView: View {
                         p.addLine(to: CGPoint(x: w, y: baseline))
                     }
                     .stroke(Theme.white(0.08), lineWidth: 1)
+
+                    // Training volume sits *behind* the trend line, dim and
+                    // anchored to the baseline, so it reads as context rather
+                    // than as a second series competing for attention.
+                    trainingBars(weeks: weeks, width: w, top: top, baseline: baseline, pad: pad)
 
                     ChartPath.area(through: pts, baseline: baseline)
                         .fill(LinearGradient(colors: [Theme.accent.opacity(0.28), Theme.accent.opacity(0)],
@@ -303,7 +347,79 @@ struct HistoryView: View {
             }
             .padding(.horizontal, 2)
             .accessibilityHidden(true)
+
+            if hasTrainingVolume(weeks) {
+                HStack(spacing: 7) {
+                    RoundedRectangle(cornerRadius: 1.5)
+                        .fill(Theme.white(0.16))
+                        .frame(width: 10, height: 10)
+                    Text("Weekly training minutes, all workouts")
+                        .font(.volo(12))
+                        .foregroundStyle(Theme.label(0.45))
+                    Spacer(minLength: 0)
+                }
+                .padding(.top, 2)
+                .accessibilityHidden(true)
+            }
         }
+    }
+
+    private func hasTrainingVolume(_ weeks: [TrainingWeek]) -> Bool {
+        weeks.count >= 2 && weeks.contains { $0.minutes > 0 }
+    }
+
+    /// Weekly training minutes as dim bars rising from the baseline.
+    @ViewBuilder
+    private func trainingBars(weeks: [TrainingWeek], width: CGFloat,
+                              top: CGFloat, baseline: CGFloat, pad: CGFloat) -> some View {
+        let peak = weeks.map(\.minutes).max() ?? 0
+        if hasTrainingVolume(weeks), peak > 0 {
+            // Cap the bars well short of the plot ceiling — they are context for
+            // the trend line, and a full-height bar would read as the subject.
+            let maxHeight = (baseline - top) * 0.42
+            let slotWidth = (width - 2 * pad) / CGFloat(max(weeks.count, 1))
+            let barWidth = max(1.5, min(slotWidth * 0.6, 7))
+
+            Path { p in
+                for week in weeks where week.minutes > 0 {
+                    guard let x = xPosition(for: weekMidpoint(week), width: width, pad: pad) else { continue }
+                    let barHeight = maxHeight * CGFloat(week.minutes / peak)
+                    let rect = CGRect(x: x - barWidth / 2, y: baseline - barHeight,
+                                      width: barWidth, height: barHeight)
+                    p.addRoundedRect(in: rect, cornerSize: CGSize(width: min(barWidth / 2, 2),
+                                                                 height: min(barWidth / 2, 2)))
+                }
+            }
+            .fill(Theme.white(0.16))
+        }
+    }
+
+    private func weekMidpoint(_ week: TrainingWeek) -> Date {
+        week.weekStart.addingTimeInterval(3.5 * 24 * 3600)
+    }
+
+    /// Map a date onto the chart's x-axis.
+    ///
+    /// `chartPoints` spaces readings evenly by *index*, not by time, so a date
+    /// has to be located between its bracketing readings and interpolated in
+    /// that same ordinal space. Positioning bars linearly by time instead would
+    /// drift them away from the line whenever readings are irregularly spaced —
+    /// which is the normal case, since VO₂ Max only lands after outdoor
+    /// workouts.
+    private func xPosition(for date: Date, width: CGFloat, pad: CGFloat) -> CGFloat? {
+        let pts = points
+        guard pts.count >= 2 else { return nil }
+        let step = (width - 2 * pad) / CGFloat(pts.count - 1)
+        guard let first = pts.first, let last = pts.last else { return nil }
+        if date <= first.date { return pad }
+        if date >= last.date { return width - pad }
+        for i in 1..<pts.count where date < pts[i].date {
+            let previous = pts[i - 1].date
+            let span = pts[i].date.timeIntervalSince(previous)
+            let t = span > 0 ? date.timeIntervalSince(previous) / span : 0
+            return pad + (CGFloat(i - 1) + CGFloat(t)) * step
+        }
+        return width - pad
     }
 
     /// Floating pill showing the value and date of the scrubbed point.
@@ -372,6 +488,179 @@ struct HistoryView: View {
             statCard(title: "AVERAGE", value: avg)
             statCard(title: "PEAK", value: peak)
         }
+    }
+
+    // MARK: - Training vs trend
+
+    /// Side-by-side of the range's two halves: training volume and what VO₂ Max
+    /// did over each.
+    ///
+    /// Deliberately descriptive. The two halves are reported next to each other
+    /// and never joined by a causal claim — with six to twelve readings in a
+    /// range there is nothing here that could support one, and VO₂ Max is
+    /// exactly the kind of number people take at face value.
+    @ViewBuilder
+    private var trainingComparison: some View {
+        if let comparison = TrainingLoad.comparison(sessions: rangeVO2Sessions, vo2: points,
+                                                    start: windowStart, end: Date()),
+           comparison.isMeaningful {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("TRAINING VS TREND")
+                        .font(.volo(12))
+                        .tracking(12 * 0.06)
+                        .foregroundStyle(Theme.label(0.55))
+                    Text("Outdoor walks, runs, and hikes — the workouts that produce a reading.")
+                        .font(.volo(13))
+                        .foregroundStyle(Theme.label(0.45))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                HStack(spacing: 10) {
+                    periodColumn("EARLIER HALF", comparison.previous)
+                    periodColumn("RECENT HALF", comparison.recent)
+                }
+
+                Text(comparisonSentence(comparison))
+                    .font(.volo(14))
+                    .lineSpacing(14 * 0.4)
+                    .foregroundStyle(Theme.label(0.72))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 16))
+        }
+    }
+
+    private func periodColumn(_ title: String, _ period: TrainingPeriod) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title)
+                .font(.volo(11))
+                .tracking(11 * 0.06)
+                .foregroundStyle(Theme.label(0.45))
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(period.sessionsPerWeek, format: .number.precision(.fractionLength(1)))
+                    .font(.volo(22, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+                Text("/wk")
+                    .font(.volo(12))
+                    .foregroundStyle(Theme.label(0.5))
+            }
+            Text("\(Int(period.minutesPerWeek.rounded())) min a week")
+                .font(.volo(12))
+                .monospacedDigit()
+                .foregroundStyle(Theme.label(0.5))
+            if let delta = period.vo2Delta {
+                Text("VO₂ \(signed(delta))")
+                    .font(.volo(12, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(delta >= 0 ? Theme.accent : Theme.label(0.6))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 13)
+        .background(Theme.white(0.04), in: RoundedRectangle(cornerRadius: 13))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Two sentences, never one: the trend is stated, then the training is
+    /// stated. Joining them into a single clause ("rose because you trained
+    /// more") would assert a relationship the data cannot carry.
+    private func comparisonSentence(_ c: TrainingComparison) -> String {
+        let rate = c.recent.sessionsPerWeek.formatted(.number.precision(.fractionLength(1)))
+        let previousRate = c.previous.sessionsPerWeek.formatted(.number.precision(.fractionLength(1)))
+
+        let direction: String
+        if let delta = c.recent.vo2Delta {
+            let magnitude = abs(delta).formatted(.number.precision(.fractionLength(1)))
+            if delta >= 0.3 {
+                direction = "Your VO₂ Max rose +\(magnitude) across the recent half of this range."
+            } else if delta <= -0.3 {
+                direction = "Your VO₂ Max eased −\(magnitude) across the recent half of this range."
+            } else {
+                direction = "Your VO₂ Max held roughly level across the recent half of this range."
+            }
+        } else {
+            direction = "There aren't enough readings in the recent half to show a change yet."
+        }
+
+        let change: String
+        let gap = c.sessionsPerWeekDelta
+        if gap >= 0.2 {
+            change = "Over the same stretch you averaged \(rate) outdoor sessions a week, up from \(previousRate) before."
+        } else if gap <= -0.2 {
+            change = "Over the same stretch you averaged \(rate) outdoor sessions a week, down from \(previousRate) before."
+        } else {
+            change = "Over the same stretch you averaged \(rate) outdoor sessions a week, about the same as before."
+        }
+        return direction + " " + change
+    }
+
+    private func signed(_ value: Double) -> String {
+        (value >= 0 ? "+" : "−") + abs(value).formatted(.number.precision(.fractionLength(1)))
+    }
+
+    // MARK: - Activity mix
+
+    /// Share of training time by activity, across everything logged in the range
+    /// (not just the outdoor sessions that produce readings).
+    @ViewBuilder
+    private var activityBreakdown: some View {
+        let shares = TrainingLoad.breakdown(rangeSessions)
+        if shares.count >= 2 {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("WHAT YOU'VE BEEN DOING")
+                        .font(.volo(12))
+                        .tracking(12 * 0.06)
+                        .foregroundStyle(Theme.label(0.55))
+                    Text("Share of your training time over this range.")
+                        .font(.volo(13))
+                        .foregroundStyle(Theme.label(0.45))
+                }
+
+                VStack(spacing: 9) {
+                    ForEach(shares) { share in
+                        activityRow(share)
+                    }
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 16))
+        }
+    }
+
+    private func activityRow(_ share: ActivityShare) -> some View {
+        HStack(spacing: 10) {
+            Text(share.name)
+                .font(.volo(13))
+                .foregroundStyle(Theme.label(0.8))
+                .frame(width: 88, alignment: .leading)
+                .lineLimit(1)
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Theme.white(0.06))
+                    Capsule()
+                        .fill(share.activity.producesVO2Reading ? Theme.accent.opacity(0.7)
+                                                                : Theme.white(0.22))
+                        .frame(width: max(geo.size.width * share.fraction, 3))
+                }
+            }
+            .frame(height: 6)
+
+            Text("\(Int((share.fraction * 100).rounded()))%")
+                .font(.volo(12))
+                .monospacedDigit()
+                .foregroundStyle(Theme.label(0.5))
+                .frame(width: 34, alignment: .trailing)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(share.name), \(share.sessions) sessions, \(Int((share.fraction * 100).rounded())) percent of training time")
     }
 
     private func statCard(title: String, value: Double) -> some View {

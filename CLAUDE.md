@@ -54,12 +54,13 @@ exist on disk but their values mirror `project.yml` — keep both in sync (edit
 
 ## Shared source files (important gotcha)
 
-`VO2MaxClassifier.swift`, `HealthKitManager.swift`, and `Theme.swift` physically
+`VO2MaxClassifier.swift`, `HealthKitManager.swift`, `Theme.swift`,
+`Subscription.swift`, and `PremiumStatus.swift` physically
 live in `VO2 Max Watch App/` but are **compiled into multiple targets** via
 explicit `sources:` entries in `project.yml` (there is no shared framework).
 Consequences:
 
-- Editing any of these three files affects the iPhone app, watch app, and/or
+- Editing any of these files affects the iPhone app, watch app, and/or
   complication at once.
 - Adding a **new** shared file requires adding its path to each consuming
   target's `sources:` list in `project.yml`, then regenerating. Otherwise you
