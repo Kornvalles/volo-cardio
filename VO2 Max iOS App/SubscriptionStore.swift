@@ -93,13 +93,25 @@ final class SubscriptionStore: ObservableObject {
     func debugUnlock() {
         #if DEBUG
         isSubscribed = true
+        WatchSubscriptionBridge.shared.send(isPremium: true)
         #endif
     }
 
-    /// Recompute `isSubscribed` from StoreKit (or the debug override).
+    /// Recompute `isSubscribed` from StoreKit (or the debug override), and
+    /// relay the result to the watch.
+    ///
+    /// The relay is not optional bookkeeping: the watch complication gates on
+    /// this entitlement but cannot resolve it itself (its extension's StoreKit
+    /// transaction store is usually empty), so the phone is the only reliable
+    /// source. See `WatchSubscriptionBridge`.
     func refreshEntitlement() async {
-        if let mock = mockOverride { isSubscribed = mock; return }
+        if let mock = mockOverride {
+            isSubscribed = mock
+            WatchSubscriptionBridge.shared.send(isPremium: mock)
+            return
+        }
         isSubscribed = await PremiumProduct.hasActiveEntitlement()
+        WatchSubscriptionBridge.shared.send(isPremium: isSubscribed)
     }
 
     func purchase(_ product: Product) async {
