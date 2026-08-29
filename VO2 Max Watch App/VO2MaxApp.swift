@@ -10,6 +10,9 @@ struct VO2MaxApp: App {
                 .environmentObject(healthKitManager)
                 .onAppear {
                     healthKitManager.requestAuthorization()
+                    // Receive the Premium entitlement from the phone and keep
+                    // the complication's cached copy fresh.
+                    PremiumBridge.shared.start()
                 }
         }
     }

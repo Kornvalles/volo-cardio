@@ -4,6 +4,9 @@ import SwiftUI
 /// effective profile, a custom-profile override (age + biological sex), the raw
 /// values read from Apple Health, and the most recent VO₂ Max readings.
 struct ProfileView: View {
+    /// Set when the permission request came back denied, so the footnote can
+    /// point at iOS Settings instead of silently leaving the toggle off.
+    @State private var notificationsDenied = false
     @EnvironmentObject var health: HealthKitManager
     @EnvironmentObject var profile: ProfileStore
     @Environment(\.openURL) private var openURL
@@ -39,6 +42,12 @@ struct ProfileView: View {
 
                 sectionLabel("Recent readings")
                 recentCard
+                    .padding(.bottom, 26)
+
+                sectionLabel("Notifications")
+                notificationsCard
+                    .padding(.bottom, 8)
+                footnote(notificationsFootnote)
                     .padding(.bottom, 26)
 
                 sectionLabel("Experimental")
@@ -315,6 +324,49 @@ struct ProfileView: View {
         return health.history.suffix(5).reversed().map {
             (formatter.string(from: $0.date), String(format: "%.1f", $0.value))
         }
+    }
+
+    // MARK: - Notifications
+
+    private var notificationsCard: some View {
+        HStack(spacing: 12) {
+            Text("New reading alerts")
+                .font(.volo(16))
+                .foregroundStyle(.white)
+            Spacer()
+            Toggle("", isOn: Binding(
+                get: { profile.notifyNewReadings },
+                set: { newValue in
+                    guard newValue else {
+                        profile.notifyNewReadings = false
+                        return
+                    }
+                    // Only ask for permission at the moment the user opts in, so
+                    // the system prompt arrives with context rather than at
+                    // first launch. If they decline, the toggle goes back off
+                    // instead of sitting on and silently doing nothing.
+                    Task {
+                        let granted = await HealthBackgroundMonitor.shared.requestNotificationPermission()
+                        profile.notifyNewReadings = granted
+                        notificationsDenied = !granted
+                    }
+                }))
+                .labelsHidden()
+                .tint(Theme.accent)
+                .accessibilityLabel("New reading alerts")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 15)
+        .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .strokeBorder(Theme.white(0.06), lineWidth: 1))
+    }
+
+    private var notificationsFootnote: String {
+        if notificationsDenied {
+            return "Notifications are turned off for Volo in iOS Settings. Enable them there to get new reading alerts."
+        }
+        return "Get a notification when a new Cardio Fitness reading lands in Health, usually within an hour of an outdoor walk, run, or hike. iOS decides when to wake Volo, so alerts aren't instant."
     }
 
     // MARK: - Experimental
