@@ -6,9 +6,26 @@ follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## 1.0.5 — Unreleased
 
+- **New reading alerts** — Get a notification when a new Cardio Fitness reading
+  arrives. Turn it on under Notifications in Profile; Volo asks for notification
+  permission only when you do.
+- **Workouts on your Trends** — The History chart can now overlay your workouts
+  and training volume, so you can see how training lines up with your VO₂ Max.
+  This reads your workouts from Health.
+- **Fresher data** — Volo refreshes your Health data whenever you return to the
+  app, so Trends no longer waits for a pull-to-refresh.
+- **Fixed: locked complication** — Subscribers no longer see a locked
+  complication on their watch face. Premium status now syncs from your iPhone to
+  Apple Watch.
+- **More reliable watch updates** — Apple Watch now finishes reading new Health
+  data before signalling it's done, so background updates keep arriving.
+
+## 1.0.4 — 2026-08-29
+
 - **Redeem an offer code** — Have a promo code for Volo Premium? Tap “Redeem
   code” on the subscribe screen to enter it without leaving the app. Codes you
   redeem in the App Store now unlock Premium as soon as you come back to Volo.
+- Small improvements to subscriptions.
 
 ## 1.0.2 — 2026-07-11
 
