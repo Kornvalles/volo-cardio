@@ -135,6 +135,7 @@ targets:
       - path: "VO2 Max Watch App/Theme.swift"
       - path: "VO2 Max Watch App/Subscription.swift"
       - path: "VO2 Max Watch App/PremiumStatus.swift"
+      - path: "VO2 Max Watch App/OpenVoloIntent.swift"
     info:
       path: "VO2 Max Complication/Info.plist"
       properties:
