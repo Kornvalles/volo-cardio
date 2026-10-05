@@ -35,7 +35,9 @@
 		8BDCB9F7631CF3DD32165C89 /* Icons.swift in Sources */ = {isa = PBXBuildFile; fileRef = E05F1C908D709C80E06F8E57 /* Icons.swift */; };
 		9C2A282648546D3217CAAF5C /* WorkoutStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25E4EC70ECEB4E195274F4F9 /* WorkoutStore.swift */; };
 		9C78CDBD1E41D3AB0B3F2F4B /* Subscription.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DAECA6E781832549ABA717B /* Subscription.swift */; };
+		9CBFAB1DF8F230925B327409 /* OpenVoloIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A0345E55F3094054BAFD2F /* OpenVoloIntent.swift */; };
 		A73A19657DBF2B736BDE003A /* WatchSubscriptionBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F2D83CC84BC1EB1A06AB5E /* WatchSubscriptionBridge.swift */; };
+		ABBAF695C852FCE44906C8AB /* VO2MaxControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF585DE4C5627332C68962C7 /* VO2MaxControl.swift */; };
 		BB1581B7B136F422C07A174F /* CategoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEAE5F9243A9B968C74BD071 /* CategoryView.swift */; };
 		BD41ED466F54FDDFC4557037 /* VO2MaxClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00BFA3EAB5F82DF20B5B5688 /* VO2MaxClassifier.swift */; };
 		BDC33ED15665897082BAE796 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9BF3D32AAA656EEC0B74D9F /* Theme.swift */; };
@@ -45,6 +47,7 @@
 		DF2CEF0EF84D31E1EEBBE170 /* TrendInsight.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12A5FAB96E5314A4B1B56B9 /* TrendInsight.swift */; };
 		E35C61A5A2A34161228680F4 /* FoundationModels.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B3E1DF5DDC4F527BB1662D6B /* FoundationModels.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		E4071F3C50C284B987AE2D2F /* VO2MaxClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00BFA3EAB5F82DF20B5B5688 /* VO2MaxClassifier.swift */; };
+		EBFFD45E0E7CD865BECBFD64 /* OpenVoloIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A0345E55F3094054BAFD2F /* OpenVoloIntent.swift */; };
 		EE04CB037EF677398F057AAE /* PhoneRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A824FD1E05F9E9897161461 /* PhoneRootView.swift */; };
 		F24875FD9AAC2817082F59BA /* VO2MaxPhoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98B7CCC6CAE57D06097505C2 /* VO2MaxPhoneApp.swift */; };
 		F5B999E4F953D808CAE1430D /* VO2MaxClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00BFA3EAB5F82DF20B5B5688 /* VO2MaxClassifier.swift */; };
@@ -114,6 +117,7 @@
 		53C2273A898F8449E121B8C0 /* LevelRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelRing.swift; sourceTree = "<group>"; };
 		5F2A51F87BE36A8C54E1890F /* VO2MaxHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxHistory.swift; sourceTree = "<group>"; };
 		66F2D83CC84BC1EB1A06AB5E /* WatchSubscriptionBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSubscriptionBridge.swift; sourceTree = "<group>"; };
+		68A0345E55F3094054BAFD2F /* OpenVoloIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenVoloIntent.swift; sourceTree = "<group>"; };
 		82C8E17479BF658110DA2BAD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		8C95A2B62B0308471261D9E4 /* PremiumBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumBridge.swift; sourceTree = "<group>"; };
 		98B7CCC6CAE57D06097505C2 /* VO2MaxPhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxPhoneApp.swift; sourceTree = "<group>"; };
@@ -121,6 +125,7 @@
 		A970F65D37CB35D2069CF26F /* GlassTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassTabBar.swift; sourceTree = "<group>"; };
 		AA7F8139DB3F94AF182EA38E /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		AEAE5F9243A9B968C74BD071 /* CategoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryView.swift; sourceTree = "<group>"; };
+		AF585DE4C5627332C68962C7 /* VO2MaxControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxControl.swift; sourceTree = "<group>"; };
 		B0FA6EDE52366D50A5D586EB /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
 		B1BE7596143E33F3315439F6 /* VO2MaxWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxWidgetBundle.swift; sourceTree = "<group>"; };
 		B3E1DF5DDC4F527BB1662D6B /* FoundationModels.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = FoundationModels.framework; path = System/Library/Frameworks/FoundationModels.framework; sourceTree = SDKROOT; };
@@ -212,6 +217,7 @@
 				09D833CE09025287ADD172FF /* Info.plist */,
 				24703EBCAB3CC394CF16BCE1 /* VO2MaxComplication.entitlements */,
 				C67CDCD3E1693E34203665AA /* VO2MaxComplication.swift */,
+				AF585DE4C5627332C68962C7 /* VO2MaxControl.swift */,
 				B1BE7596143E33F3315439F6 /* VO2MaxWidgetBundle.swift */,
 				383E90515A7028E56B165794 /* WidgetHealth.swift */,
 			);
@@ -225,6 +231,7 @@
 				0643C839B4C1188B2B56796F /* ContentView.swift */,
 				C72390CF6417E3F9920AB751 /* HealthKitManager.swift */,
 				286607193C6DAF9192595C18 /* Info.plist */,
+				68A0345E55F3094054BAFD2F /* OpenVoloIntent.swift */,
 				8C95A2B62B0308471261D9E4 /* PremiumBridge.swift */,
 				37D0C340B8887678958210D3 /* PremiumStatus.swift */,
 				1DAECA6E781832549ABA717B /* Subscription.swift */,
@@ -395,11 +402,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9CBFAB1DF8F230925B327409 /* OpenVoloIntent.swift in Sources */,
 				D0A8CB5897FD8F85F3B81641 /* PremiumStatus.swift in Sources */,
 				21D4321E62E8C152ED788681 /* Subscription.swift in Sources */,
 				46D3D342EFE7AE28CFCC0A54 /* Theme.swift in Sources */,
 				F5B999E4F953D808CAE1430D /* VO2MaxClassifier.swift in Sources */,
 				F773E7331EE83135EC14077E /* VO2MaxComplication.swift in Sources */,
+				ABBAF695C852FCE44906C8AB /* VO2MaxControl.swift in Sources */,
 				62B21E8938C0F29476790253 /* VO2MaxWidgetBundle.swift in Sources */,
 				828AAAF013C8E3CC5521A10B /* WidgetHealth.swift in Sources */,
 			);
@@ -411,6 +420,7 @@
 			files = (
 				3EF051EC00CFFE9E73952D51 /* ContentView.swift in Sources */,
 				3F27D467A536B0937AA4E3D7 /* HealthKitManager.swift in Sources */,
+				EBFFD45E0E7CD865BECBFD64 /* OpenVoloIntent.swift in Sources */,
 				0C445E5D5E84EB089F768404 /* PremiumBridge.swift in Sources */,
 				371A04FB494E723EA4FCAE49 /* PremiumStatus.swift in Sources */,
 				1273BE5DDD0A3DB12E467A8C /* Subscription.swift in Sources */,

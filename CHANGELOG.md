@@ -12,6 +12,9 @@ follows [Keep a Changelog](https://keepachangelog.com/).
 - **Workouts on your Trends** — The History chart can now overlay your workouts
   and training volume, so you can see how training lines up with your VO₂ Max.
   This reads your workouts from Health.
+- **Control Center control** — On watchOS 26 and later, add Volo to Control
+  Center, the Smart Stack, or the Action button to see your latest VO₂ Max and
+  open the app with a tap.
 - **Fresher data** — Volo refreshes your Health data whenever you return to the
   app, so Trends no longer waits for a pull-to-refresh.
 - **Fixed: locked complication** — Subscribers no longer see a locked
