@@ -64,6 +64,9 @@ struct CategoryView: View {
                     .foregroundStyle(Theme.label(0.5))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 26)
+
+                raiseTip
+                    .padding(.top, 36)
             }
             .padding(.horizontal, 22)
             .padding(.top, 12)
@@ -86,6 +89,39 @@ struct CategoryView: View {
             .lineSpacing(15 * 0.5)
             .foregroundStyle(Theme.label(0.55))
             .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Static, general-fitness guidance on improving the reading — plain text on
+    /// the black surface (no card). Only the first line varies, for the top band.
+    private var raiseTip: some View {
+        let lines = [
+            level == .high
+                ? "You're in the top band. Steady, easy cardio most days is what tends to keep it there."
+                : "Do most of your cardio in Zone 2 — an easy effort where you can still hold a conversation.",
+            "Add occasional high-intensity intervals: short, hard efforts with easy recovery in between.",
+            "Apple Watch estimates VO₂ Max from outdoor walk, run, and hike workouts, so log those to get new readings.",
+        ]
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(level == .high ? "How to keep it" : "How to raise it")
+                .font(.volo(20, weight: .semibold))
+                .foregroundStyle(.white)
+                .accessibilityAddTraits(.isHeader)
+
+            ForEach(lines, id: \.self) { line in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Circle()
+                        .fill(Theme.levelColors[level.rawValue])
+                        .frame(width: 6, height: 6)
+                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 4 }
+                        .accessibilityHidden(true)
+                    Text(line)
+                        .font(.volo(15))
+                        .lineSpacing(15 * 0.35)
+                        .foregroundStyle(Theme.label(0.6))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 
     @ViewBuilder
