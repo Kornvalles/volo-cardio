@@ -88,7 +88,7 @@ struct ProfileView: View {
                 Text("\(effSex == .male ? "Male" : "Female") · age \(effAge)")
                     .font(.volo(17, weight: .semibold))
                     .foregroundStyle(.white)
-                Text("Source: \(profile.useManual ? "Custom" : "Health app")")
+                Text("Source: \(sourceText)")
                     .font(.volo(13))
                     .foregroundStyle(Theme.label(0.5))
             }
@@ -98,6 +98,14 @@ struct ProfileView: View {
         .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
             .strokeBorder(Theme.white(0.06), lineWidth: 1))
+    }
+
+    /// Where the summary's age and sex come from. Says so when Health is missing
+    /// either one, rather than presenting the fallback as Health data.
+    private var sourceText: String {
+        if profile.useManual { return "Custom" }
+        if health.healthAge == nil || health.healthSex == nil { return "Assumed — not set in Health" }
+        return "Health app"
     }
 
     // MARK: - Custom profile
@@ -228,9 +236,9 @@ struct ProfileView: View {
             hairline(Theme.white(0.07))
             healthRow("Latest reading", latestReadingText)
             hairline(Theme.white(0.07))
-            healthRow("Date of birth", "→ age \(health.age)")
+            healthRow("Date of birth", health.healthAge.map { "→ age \($0)" } ?? "Not set")
             hairline(Theme.white(0.07))
-            healthRow("Biological sex", health.biologicalSex == .male ? "Male" : "Female")
+            healthRow("Biological sex", health.healthSex.map { $0 == .male ? "Male" : "Female" } ?? "Not set")
         }
         .background(Theme.white(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
