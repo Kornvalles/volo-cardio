@@ -31,14 +31,13 @@ enum WidgetHealth {
                 premium = true
             }
 
-            readSnapshot(isPremium: premium, completion: completion)
+            completion(await readSnapshot(isPremium: premium))
         }
     }
 
-    private static func readSnapshot(isPremium: Bool, completion: @escaping (VO2Entry) -> Void) {
+    private static func readSnapshot(isPremium: Bool) async -> VO2Entry {
         guard HKHealthStore.isHealthDataAvailable() else {
-            completion(.placeholder(value: nil, isPremium: isPremium))
-            return
+            return .placeholder(value: nil, isPremium: isPremium)
         }
 
         var age = 35
@@ -57,26 +56,36 @@ enum WidgetHealth {
             sex = override.sex
         }
 
-        let type = HKQuantityType.quantityType(forIdentifier: .vo2Max)!
+        let type = HKQuantityType(.vo2Max)
+        // The latest reading has no date bound, matching the apps: a reading
+        // older than the sparkline's window is still the user's current value.
+        // (Taking it from the 6-month window showed "--" on the face while the
+        // app still showed a number.)
+        let latest = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: type)],
+            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
+            limit: 1)
         let start = Calendar.current.date(byAdding: .month, value: -6, to: Date())
-        let predicate = HKQuery.predicateForSamples(withStart: start, end: Date(), options: [])
-        let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: true)
-        let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: [sort]) { _, samples, _ in
-            let values = (samples as? [HKQuantitySample])?.map { $0.quantity.doubleValue(for: vo2Unit) } ?? []
-            let value = values.last
-            let level = value.map { VO2MaxClassifier.level(for: $0, sex: sex, age: age) }
-            let fraction: Double
-            if let value {
-                let pos = VO2MaxClassifier.ringPosition(for: value, sex: sex, age: age)
-                fraction = (Double(pos.level.rawValue) + pos.fraction) / 5
-            } else {
-                fraction = 0
-            }
-            completion(VO2Entry(date: Date(), value: value, level: level,
-                                gaugeFraction: fraction, history: downsample(values, to: 12),
-                                isPremium: isPremium))
+        let recent = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: type,
+                                         predicate: HKQuery.predicateForSamples(withStart: start, end: nil))],
+            sortDescriptors: [SortDescriptor(\.endDate, order: .forward)],
+            limit: nil)
+
+        let value = (try? await latest.result(for: store))?.first?.quantity.doubleValue(for: vo2Unit)
+        let values = ((try? await recent.result(for: store)) ?? []).map { $0.quantity.doubleValue(for: vo2Unit) }
+
+        let level = value.map { VO2MaxClassifier.level(for: $0, sex: sex, age: age) }
+        let fraction: Double
+        if let value {
+            let pos = VO2MaxClassifier.ringPosition(for: value, sex: sex, age: age)
+            fraction = (Double(pos.level.rawValue) + pos.fraction) / 5
+        } else {
+            fraction = 0
         }
-        store.execute(query)
+        return VO2Entry(date: Date(), value: value, level: level,
+                        gaugeFraction: fraction, history: downsample(values, to: 12),
+                        isPremium: isPremium)
     }
 
     /// Keep at most `target` evenly spaced points so the sparkline stays smooth.
