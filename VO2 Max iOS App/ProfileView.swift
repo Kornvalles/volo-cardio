@@ -355,6 +355,9 @@ struct ProfileView: View {
                     // instead of sitting on and silently doing nothing.
                     Task {
                         let granted = await HealthBackgroundMonitor.shared.requestNotificationPermission()
+                        // Before flipping the flag, so the observer can't fire
+                        // in between and announce the existing reading.
+                        if granted { await HealthBackgroundMonitor.shared.markLatestReadingNotified() }
                         profile.notifyNewReadings = granted
                         notificationsDenied = !granted
                     }
