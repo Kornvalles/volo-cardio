@@ -16,12 +16,14 @@ struct CategoryView: View {
     /// Trends and Profile. The active band in the scale still marks the result.
     var inNavStack: Bool = false
 
-    private var value: Double { health.latestVO2Max ?? 0 }
+    /// Nil until Health has a reading — the scale still shows, with no band
+    /// marked, rather than classifying a placeholder 0.0 as "Low".
+    private var value: Double? { health.latestVO2Max }
     private var sex: Biosex { profile.effectiveSex(healthSex: health.biologicalSex) }
     private var age: Int { profile.effectiveAge(healthAge: health.age) }
 
-    private var level: FitnessLevel {
-        VO2MaxClassifier.level(for: value, sex: sex, age: age)
+    private var level: FitnessLevel? {
+        value.map { VO2MaxClassifier.level(for: $0, sex: sex, age: age) }
     }
 
     private var bands: [FitnessBandDisplay] {
@@ -37,12 +39,14 @@ struct CategoryView: View {
                 }
 
                 if !inNavStack {
-                    Text("Your fitness level is")
-                        .font(.volo(15))
-                        .foregroundStyle(Theme.label(0.55))
-                        .padding(.bottom, 4)
+                    if level != nil {
+                        Text("Your fitness level is")
+                            .font(.volo(15))
+                            .foregroundStyle(Theme.label(0.55))
+                            .padding(.bottom, 4)
+                    }
 
-                    Text(level.name)
+                    Text(level?.name ?? "No reading yet")
                         .font(.volo(38, weight: .bold))
                         .tracking(38 * -0.02)
                         .foregroundStyle(.white)
@@ -82,6 +86,13 @@ struct CategoryView: View {
     private var description: some View {
         let sexWord = sex == .male ? "men" : "women"
         let ageBand = VO2MaxClassifier.ageBandLabel(for: sex, age: age)
+        guard let value, let level else {
+            return Text("VO₂ Max readings appear after outdoor walks, runs, and hikes with Apple Watch. Here's the scale for \(sexWord) in the \(ageBand) age band.")
+                .font(.volo(15))
+                .lineSpacing(15 * 0.5)
+                .foregroundStyle(Theme.label(0.55))
+                .fixedSize(horizontal: false, vertical: true)
+        }
         var text = Text("For \(sexWord) in the \(ageBand) age band, a VO₂ Max of ")
         text = text + Text(value, format: .number.precision(.fractionLength(1)))
             .foregroundStyle(.white)
@@ -113,7 +124,7 @@ struct CategoryView: View {
             ForEach(lines, id: \.self) { line in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Circle()
-                        .fill(Theme.levelColors[level.rawValue])
+                        .fill(level.map { Theme.levelColors[$0.rawValue] } ?? Theme.accent)
                         .frame(width: 6, height: 6)
                         .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 4 }
                         .accessibilityHidden(true)
@@ -137,7 +148,7 @@ struct CategoryView: View {
                 .foregroundStyle(isActive ? .white : Theme.label(0.5))
                 .frame(width: 52, alignment: .trailing)
 
-            if isActive {
+            if isActive, let value {
                 HStack {
                     Text(band.level.name)
                         .font(.volo(16, weight: .semibold))
