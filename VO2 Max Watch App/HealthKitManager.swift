@@ -87,8 +87,14 @@ final class HealthKitManager: ObservableObject {
         await fetchHistoryAsync()
     }
 
-    /// Starts a one-time observer query (plus best-effort background delivery) so
-    /// new VO2 Max samples refresh the published values live.
+    /// Starts a one-time observer query so new VO2 Max samples refresh the
+    /// published values live while the app is open.
+    ///
+    /// Background delivery is deliberately *not* enabled here. Each platform
+    /// owns it from its launch path (`HealthBackgroundMonitor` on the phone,
+    /// `WatchBackgroundMonitor` on the watch); a second
+    /// `enableBackgroundDelivery` call from here ran later and silently
+    /// replaced the phone monitor's `.immediate` with `.hourly`.
     private func startObservingVO2Max() {
         guard observerQuery == nil else { return }
         let query = HKObserverQuery(sampleType: vo2MaxType, predicate: nil) { [weak self] _, completionHandler, _ in
@@ -107,9 +113,6 @@ final class HealthKitManager: ObservableObject {
         }
         observerQuery = query
         healthStore.execute(query)
-        // Harmless if the background-delivery entitlement isn't present; the
-        // foreground observer still fires while the app is open.
-        healthStore.enableBackgroundDelivery(for: vo2MaxType, frequency: .hourly) { _, _ in }
     }
 
     #if DEBUG

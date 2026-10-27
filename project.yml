@@ -107,6 +107,10 @@ targets:
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
+        # Same reason as the phone: without it `enableBackgroundDelivery`
+        # fails and the complication only learns of a new reading on its
+        # scheduled timeline refresh (see WatchBackgroundMonitor).
+        com.apple.developer.healthkit.background-delivery: true
         # Shared with the complication extension so both watch processes read
         # the same cached Premium entitlement (see PremiumCache).
         com.apple.security.application-groups:
