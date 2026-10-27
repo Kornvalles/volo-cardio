@@ -254,7 +254,7 @@ struct HistoryView: View {
                     .font(.volo(14))
                     .foregroundStyle(Theme.label(0.55))
             }
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(Theme.trendColor(for: delta))
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Current reading")

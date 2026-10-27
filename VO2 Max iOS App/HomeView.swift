@@ -138,7 +138,7 @@ struct HomeView: View {
             HStack(spacing: 7) {
                 Image(systemName: delta >= 0 ? "arrow.up" : "arrow.down")
                     .font(.volo(12, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.trendColor(for: delta))
                     .accessibilityHidden(true)
                 Text("\(delta >= 0 ? "Up" : "Down") \(abs(delta), format: .number.precision(.fractionLength(1))) over 6 months")
                     .font(.volo(15))

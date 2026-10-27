@@ -90,6 +90,13 @@ enum Theme {
         return levelColors[index]
     }
 
+    /// Color for a trend arrow or delta: the accent when VO₂ Max is holding or
+    /// rising, the orange band color when it's falling — so a decline doesn't
+    /// read as good news at a glance.
+    static func trendColor(for delta: Double) -> Color {
+        delta >= 0 ? accent : levelColors[1]
+    }
+
     /// Secondary label tone — rgba(235, 235, 245, opacity).
     static func label(_ opacity: Double) -> Color {
         Color(red: 235 / 255, green: 235 / 255, blue: 245 / 255).opacity(opacity)
