@@ -14,6 +14,7 @@ struct VO2MaxPhoneApp: App {
     var body: some Scene {
         WindowGroup {
             PhoneRootView()
+                .syncsHomeWidget()
                 .environmentObject(healthKitManager)
                 .environmentObject(profileStore)
                 .environmentObject(subscriptionStore)

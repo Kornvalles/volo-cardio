@@ -35,6 +35,8 @@ targets:
     dependencies:
       - target: "VO2 Max Watch App"
         embed: true
+      - target: "VO2 Max Widget"
+        embed: true
       # iOS 26 framework; app deploys to iOS 17, so weak-link it (the insight
       # feature is gated at runtime via SystemLanguageModel availability, and in
       # source via `#if canImport(FoundationModels)`). NOTE: this SDK dependency
@@ -66,6 +68,10 @@ targets:
         # that call fails and HealthKit only delivers while the app is open —
         # which is what was happening before (the error was discarded).
         com.apple.developer.healthkit.background-delivery: true
+        # Shared with the home-screen widget, which renders the
+        # `WidgetSnapshot` the app writes here (see WidgetSync).
+        com.apple.security.application-groups:
+          - group.com.kornval.volo
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kornval.volo
@@ -174,6 +180,45 @@ targets:
         WATCHOS_DEPLOYMENT_TARGET: "10.0"
         SKIP_INSTALL: true
 
+  # iPhone home-screen widget (medium). Reads only the App Group snapshot the
+  # app writes — no HealthKit entitlement needed.
+  VO2MaxHomeWidget:
+    name: "VO2 Max Widget"
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: "VO2 Max Widget"
+      - path: "VO2 Max iOS App/WidgetSnapshot.swift"
+      - path: "VO2 Max Watch App/VO2MaxClassifier.swift"
+      - path: "VO2 Max Watch App/Theme.swift"
+    info:
+      path: "VO2 Max Widget/Info.plist"
+      properties:
+        CFBundleDisplayName: "Volo Cardio"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: "VO2 Max Widget/VO2MaxWidget.entitlements"
+      properties:
+        # Must match the phone app's group — the only channel to the widget.
+        com.apple.security.application-groups:
+          - group.com.kornval.volo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kornval.volo.widget
+        PRODUCT_NAME: "Volo Widget"
+        DEVELOPMENT_TEAM: MP6E8CFUU7
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "1.0.6"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        SKIP_INSTALL: true
+
 schemes:
   VO2 Max:
     build:
@@ -182,6 +227,10 @@ schemes:
     run:
       config: Debug
       storeKitConfiguration: Volo.storekit
+      # DEBUG-only sample state for Xcode runs (ignored by Release builds).
+      commandLineArguments:
+        "-mockHealth 1": true
+        "-mockPremium 1": true
     archive:
       config: Release
   VO2 Max Watch App:
@@ -190,6 +239,9 @@ schemes:
         "VO2 Max Watch App": all
     run:
       config: Debug
+      commandLineArguments:
+        "-mockPremium 1": true
+        "-mockHealth 1": true
     archive:
       config: Release
 

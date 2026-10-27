@@ -8,7 +8,7 @@
     <key>teamID</key>
     <string>MP6E8CFUU7</string>
     <!-- Let Xcode fetch/create the App Store distribution profiles for all
-         three bundle ids (phone, watch app, complication) using the API key
+         four bundle ids (phone, home-screen widget, watch app, complication) using the API key
          passed on the xcodebuild command line. -->
     <key>signingStyle</key>
     <string>automatic</string>
