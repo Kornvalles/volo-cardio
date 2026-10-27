@@ -151,7 +151,7 @@ struct HomeWidgetView: View {
         HStack(spacing: 5) {
             Image(systemName: delta >= 0 ? "arrow.up" : "arrow.down")
                 .font(.volo(11, weight: .semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.trendColor(for: delta))
                 .widgetAccentable()
             Text("\(delta >= 0 ? "Up" : "Down") \(abs(delta), format: .number.precision(.fractionLength(1))) over 6 months")
                 .font(.volo(13))

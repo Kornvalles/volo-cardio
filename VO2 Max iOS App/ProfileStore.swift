@@ -56,4 +56,10 @@ final class ProfileStore: ObservableObject {
     func effectiveSex(healthSex: Biosex) -> Biosex {
         useManual ? (manualSexMale ? .male : .female) : healthSex
     }
+
+    /// The manual override, or nil when classification uses Health's values.
+    /// Mirrored to the watch by `WatchSubscriptionBridge`.
+    var manualOverride: ProfileOverride? {
+        useManual ? ProfileOverride(age: manualAge, sex: manualSexMale ? .male : .female) : nil
+    }
 }

@@ -25,6 +25,9 @@ final class PremiumBridge: NSObject, ObservableObject {
     static let shared = PremiumBridge()
 
     @Published private(set) var status: PremiumStatus = PremiumCache.status
+    /// The phone's custom profile, if it has one. Rides the same application
+    /// context as the entitlement — see `ProfileOverride`.
+    @Published private(set) var profileOverride: ProfileOverride? = ProfileOverrideCache.value
 
     private var updatesTask: Task<Void, Never>?
 
@@ -79,6 +82,9 @@ final class PremiumBridge: NSObject, ObservableObject {
     }
 
     private func apply(context: [String: Any]) {
+        if ProfileOverride.isDescribed(in: context) {
+            record(profile: ProfileOverride(context: context))
+        }
         guard let isPremium = context["isPremium"] as? Bool else { return }
         PremiumCache.phoneHasReported = true
         record(isPremium ? .premium : .free)
@@ -95,6 +101,15 @@ final class PremiumBridge: NSObject, ObservableObject {
         // Without this the complication keeps serving its cached timeline for
         // up to three hours (`VO2Provider`'s refresh policy) and the padlock
         // lingers long after the entitlement is known.
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Persist the phone's custom profile and re-render the complication with
+    /// it if it actually moved.
+    private func record(profile new: ProfileOverride?) {
+        profileOverride = new
+        guard ProfileOverrideCache.value != new else { return }
+        ProfileOverrideCache.value = new
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

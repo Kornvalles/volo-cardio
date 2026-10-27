@@ -5,6 +5,7 @@ import SwiftUI
 /// reached via the Home navigation row it shows a "Home" back pill.
 struct HistoryView: View {
     @EnvironmentObject var health: HealthKitManager
+    @EnvironmentObject var profile: ProfileStore
     @EnvironmentObject var workouts: WorkoutStore
 
     enum HistoryRange: String, CaseIterable, Identifiable {
@@ -160,7 +161,8 @@ struct HistoryView: View {
                         .padding(.top, 12)
 
                     if let facts = InsightFacts.make(points: points, rangeLabel: range.spokenLabel,
-                                                     sex: health.biologicalSex, age: health.age) {
+                                                     sex: profile.effectiveSex(healthSex: health.biologicalSex),
+                                                     age: profile.effectiveAge(healthAge: health.age)) {
                         TrendInsightView(facts: facts)
                             .padding(.top, 12)
                     }
@@ -252,7 +254,7 @@ struct HistoryView: View {
                     .font(.volo(14))
                     .foregroundStyle(Theme.label(0.55))
             }
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(Theme.trendColor(for: delta))
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Current reading")
