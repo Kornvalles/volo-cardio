@@ -31,6 +31,7 @@ targets:
       - path: "VO2 Max Watch App/VO2MaxHistory.swift"
       - path: "VO2 Max Watch App/Theme.swift"
       - path: "VO2 Max Watch App/Subscription.swift"
+      - path: "VO2 Max Watch App/ProfileOverride.swift"
     dependencies:
       - target: "VO2 Max Watch App"
         embed: true
@@ -140,6 +141,7 @@ targets:
       - path: "VO2 Max Watch App/Subscription.swift"
       - path: "VO2 Max Watch App/PremiumStatus.swift"
       - path: "VO2 Max Watch App/OpenVoloIntent.swift"
+      - path: "VO2 Max Watch App/ProfileOverride.swift"
     info:
       path: "VO2 Max Complication/Info.plist"
       properties:

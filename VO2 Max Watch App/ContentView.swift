@@ -5,10 +5,16 @@ import SwiftUI
 /// and level pill centered inside.
 struct ContentView: View {
     @EnvironmentObject var health: HealthKitManager
+    /// Carries the phone's custom profile, so the watch classifies a reading
+    /// the same way the phone does.
+    @ObservedObject private var bridge = PremiumBridge.shared
+
+    private var sex: Biosex { bridge.profileOverride?.sex ?? health.biologicalSex }
+    private var age: Int { bridge.profileOverride?.age ?? health.age }
 
     private var level: FitnessLevel? {
         health.latestVO2Max.map {
-            VO2MaxClassifier.level(for: $0, sex: health.biologicalSex, age: health.age)
+            VO2MaxClassifier.level(for: $0, sex: sex, age: age)
         }
     }
 
@@ -46,7 +52,7 @@ struct ContentView: View {
                 .foregroundStyle(Theme.label(0.5))
                 .padding(.leading, 4)
 
-            ForEach(VO2MaxClassifier.bands(for: health.biologicalSex, age: health.age)) { band in
+            ForEach(VO2MaxClassifier.bands(for: sex, age: age)) { band in
                 levelRow(band, value: value, activeLevel: activeLevel)
             }
         }
@@ -115,7 +121,7 @@ struct ContentView: View {
     /// arc; the accent progress fills to the reading's overall position across
     /// the five fitness bands (level index + within-band fraction, normalized).
     private func activityRing(value: Double, s: CGFloat, lineWidth: CGFloat) -> some View {
-        let pos = VO2MaxClassifier.ringPosition(for: value, sex: health.biologicalSex, age: health.age)
+        let pos = VO2MaxClassifier.ringPosition(for: value, sex: sex, age: age)
         let fraction = (Double(pos.level.rawValue) + pos.fraction) / 5
         let sweep = 270.0 / 360.0
         return ZStack {

@@ -55,7 +55,7 @@ exist on disk but their values mirror `project.yml` — keep both in sync (edit
 ## Shared source files (important gotcha)
 
 `VO2MaxClassifier.swift`, `HealthKitManager.swift`, `Theme.swift`,
-`Subscription.swift`, and `PremiumStatus.swift` physically
+`Subscription.swift`, `PremiumStatus.swift`, and `ProfileOverride.swift` physically
 live in `VO2 Max Watch App/` but are **compiled into multiple targets** via
 explicit `sources:` entries in `project.yml` (there is no shared framework).
 Consequences:

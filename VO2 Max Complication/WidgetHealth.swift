@@ -51,6 +51,11 @@ enum WidgetHealth {
         if let s = try? store.biologicalSex().biologicalSex {
             if s == .male { sex = .male } else if s == .female { sex = .female }
         }
+        // The phone's custom profile wins, as it does in the apps.
+        if let override = ProfileOverrideCache.value {
+            age = override.age
+            sex = override.sex
+        }
 
         let type = HKQuantityType.quantityType(forIdentifier: .vo2Max)!
         let start = Calendar.current.date(byAdding: .month, value: -6, to: Date())
