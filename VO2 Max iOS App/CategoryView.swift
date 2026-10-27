@@ -58,7 +58,10 @@ struct CategoryView: View {
                     }
                 }
 
-                Text("Ranges use Apple's age- and sex-adjusted Cardio Fitness thresholds. Change your profile from the Profile tab.")
+                // Not Apple's thresholds: the classifier uses FRIEND registry
+                // quintiles (see VO2MaxClassifier), and Health uses its own
+                // four-level scale, so the two can disagree.
+                Text("Ranges use age- and sex-adjusted reference standards from the FRIEND registry, as used by the American College of Sports Medicine. The Health app uses its own scale, so its level can differ. Change your profile from the Profile tab.")
                     .font(.volo(13))
                     .lineSpacing(13 * 0.5)
                     .foregroundStyle(Theme.label(0.5))
