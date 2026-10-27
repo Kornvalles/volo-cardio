@@ -128,6 +128,10 @@ final class HealthBackgroundMonitor {
         // Always let the UI know, even when notifications are off.
         NotificationCenter.default.post(name: Self.didUpdateNotification, object: nil)
 
+        // A background relaunch builds no UI, so `syncsHomeWidget()` never runs
+        // — refresh the home-screen widget from here instead.
+        await updateWidget(with: sample)
+
         guard ProfileStore.notifyNewReadingsEnabled else { return }
 
         // Only notify once per sample. HealthKit can re-deliver the same update,
@@ -145,6 +149,22 @@ final class HealthBackgroundMonitor {
                 || settings.authorizationStatus == .provisional else { return }
 
         await post(reading: sample.quantity.doubleValue(for: vo2Unit))
+    }
+
+    private func updateWidget(with latest: HKQuantitySample) async {
+        let start = Calendar.current.date(byAdding: .month, value: -6, to: Date())
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: vo2Type,
+                                         predicate: HKQuery.predicateForSamples(withStart: start, end: nil))],
+            sortDescriptors: [SortDescriptor(\.endDate, order: .forward)],
+            limit: nil)
+        guard let samples = try? await descriptor.result(for: healthStore) else { return }
+        let unit = vo2Unit
+        let (sex, age) = effectiveDemographics()
+        WidgetSync.store(WidgetSnapshot.make(
+            value: latest.quantity.doubleValue(for: unit), date: latest.endDate,
+            history: samples.map { (date: $0.endDate, value: $0.quantity.doubleValue(for: unit)) },
+            sex: sex, age: age))
     }
 
     private func latestVO2Sample() async -> HKQuantitySample? {
@@ -178,6 +198,12 @@ final class HealthBackgroundMonitor {
     }
 
     private func classifyLevel(for reading: Double) -> FitnessLevel? {
+        let (sex, age) = effectiveDemographics()
+        return VO2MaxClassifier.level(for: reading, sex: sex, age: age)
+    }
+
+    /// Health-reported sex and age with the Profile override applied.
+    private func effectiveDemographics() -> (sex: Biosex, age: Int) {
         var age = 35
         var sex: Biosex = .male
         if let components = try? healthStore.dateOfBirthComponents(),
@@ -189,9 +215,7 @@ final class HealthBackgroundMonitor {
             if healthSex == .male { sex = .male } else if healthSex == .female { sex = .female }
         }
         let profile = ProfileStore()
-        return VO2MaxClassifier.level(for: reading,
-                                      sex: profile.effectiveSex(healthSex: sex),
-                                      age: profile.effectiveAge(healthAge: age))
+        return (profile.effectiveSex(healthSex: sex), profile.effectiveAge(healthAge: age))
     }
 }
 

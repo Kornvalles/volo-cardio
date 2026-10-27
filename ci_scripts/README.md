@@ -46,7 +46,7 @@ access, so they can't be scripted:
 
 ## Notes
 
-- The three bundle ids are unchanged: `com.kornval.volo`,
+- The four bundle ids: `com.kornval.volo`, `com.kornval.volo.widget`,
   `com.kornval.volo.watchkitapp`, `com.kornval.volo.watchkitapp.cfitwidget`.
 - `MARKETING_VERSION` (the user-facing version string) still lives in
   `project.yml` — bump it there for a new version, same as before.

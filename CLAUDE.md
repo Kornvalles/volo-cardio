@@ -7,8 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **Volo Cardio** (product/executable name `Volo`, bundle id `com.kornval.volo`) — a
 native SwiftUI app for iPhone + Apple Watch that reads your VO2 Max ("Cardio
 Fitness") from HealthKit and shows where it sits across five fitness levels.
-Three targets: the iPhone app, an independently-runnable watchOS app, and a
-watchOS complication (WidgetKit extension).
+Four targets: the iPhone app, an independently-runnable watchOS app, a
+watchOS complication (WidgetKit extension), and an iPhone home-screen widget
+(WidgetKit extension, `VO2 Max Widget/`, small + medium).
 
 The UI began as a one-to-one implementation of a Claude Design canvas
 (`VO2 Max.dc.html`, project `45f5f42d-4994-40ad-85ef-9c448e2b8571` on
@@ -156,6 +157,17 @@ and the number/unit/level pill centered inside.
 **Complication** — `VO2MaxComplication` renders circular / corner / rectangular
 (with sparkline) / inline families; `WidgetHealth.snapshot()` does an
 independent HealthKit read for the timeline (shares the app's authorization).
+
+**iPhone widget** — `VO2MaxHomeWidget` (free). Medium: static ring +
+level pill + 6-month change + sparkline; small: ring with the level name in its
+bottom opening. Unlike the complication it **never reads
+HealthKit** (the store is locked when most widget refreshes run, and the level
+must honor the Profile override). The app writes a `WidgetSnapshot` to the App
+Group `group.com.kornval.volo` and reloads the timeline: `syncsHomeWidget()` in
+the foreground, `HealthBackgroundMonitor` on background delivery.
+`WidgetSnapshot.swift` lives in `VO2 Max iOS App/` and is also listed in the
+widget's `sources:`. When bumping `MARKETING_VERSION`, bump the widget target
+too.
 
 ## Assets
 

@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
    LastUpgradeVersion = "2700"
-   version = "1.3">
+   version = "1.7">
    <BuildAction
       parallelizeBuildables = "YES"
-      buildImplicitDependencies = "YES">
+      buildImplicitDependencies = "YES"
+      runPostActionsOnFailure = "NO">
       <BuildActionEntries>
          <BuildActionEntry
             buildForTesting = "YES"
@@ -15,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "B37AADBED2AE6BE0FE0BDA04"
-               BuildableName = "Volo.app"
+               BuildableName = "VO2 Max.app"
                BlueprintName = "VO2 Max"
                ReferencedContainer = "container:VO2Max.xcodeproj">
             </BuildableReference>
@@ -26,12 +27,13 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      shouldUseLaunchSchemeArgsEnv = "YES">
+      shouldUseLaunchSchemeArgsEnv = "YES"
+      onlyGenerateCoverageForSpecifiedTargets = "NO">
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "B37AADBED2AE6BE0FE0BDA04"
-            BuildableName = "Volo.app"
+            BuildableName = "VO2 Max.app"
             BlueprintName = "VO2 Max"
             ReferencedContainer = "container:VO2Max.xcodeproj">
          </BuildableReference>
@@ -54,11 +56,21 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "B37AADBED2AE6BE0FE0BDA04"
-            BuildableName = "Volo.app"
+            BuildableName = "VO2 Max.app"
             BlueprintName = "VO2 Max"
             ReferencedContainer = "container:VO2Max.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <CommandLineArguments>
+         <CommandLineArgument
+            argument = "-mockHealth 1"
+            isEnabled = "YES">
+         </CommandLineArgument>
+         <CommandLineArgument
+            argument = "-mockPremium 1"
+            isEnabled = "YES">
+         </CommandLineArgument>
+      </CommandLineArguments>
       <StoreKitConfigurationFileReference
          identifier = "../../Volo.storekit">
       </StoreKitConfigurationFileReference>
@@ -74,7 +86,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "B37AADBED2AE6BE0FE0BDA04"
-            BuildableName = "Volo.app"
+            BuildableName = "VO2 Max.app"
             BlueprintName = "VO2 Max"
             ReferencedContainer = "container:VO2Max.xcodeproj">
          </BuildableReference>
