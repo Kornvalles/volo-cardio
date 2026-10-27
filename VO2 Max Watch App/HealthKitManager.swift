@@ -17,10 +17,23 @@ final class HealthKitManager: ObservableObject {
     @Published var latestSampleDate: Date?
     /// Full VO2 Max history, ascending by date. Views filter it per range (6M / 1Y / All).
     @Published var history: [VO2MaxPoint] = []
-    @Published var age: Int = 35
-    @Published var biologicalSex: Biosex = .male
+    /// Age and biological sex as read from Health — nil when the user hasn't set
+    /// them there (or set sex to "Other"). Kept apart from `age`/`biologicalSex`
+    /// so the UI can say "not set" instead of passing the fallback off as data
+    /// from Health.
+    @Published private(set) var healthAge: Int?
+    @Published private(set) var healthSex: Biosex?
+    /// True once demographics have been read, so a "not set in Health" prompt
+    /// doesn't flash up before the first read finishes.
+    @Published private(set) var demographicsLoaded = false
     @Published var authorizationRequested = false
     @Published var authorizationError: String?
+
+    /// Age used for classification: Health's value, or a mid-range fallback when
+    /// it isn't set. Views that show where the value came from read `healthAge`.
+    var age: Int { healthAge ?? 35 }
+    /// Biological sex used for classification; same fallback rule as `age`.
+    var biologicalSex: Biosex { healthSex ?? .male }
 
     private var vo2MaxType: HKQuantityType {
         HKQuantityType.quantityType(forIdentifier: .vo2Max)!
@@ -87,8 +100,14 @@ final class HealthKitManager: ObservableObject {
         await fetchHistoryAsync()
     }
 
-    /// Starts a one-time observer query (plus best-effort background delivery) so
-    /// new VO2 Max samples refresh the published values live.
+    /// Starts a one-time observer query so new VO2 Max samples refresh the
+    /// published values live while the app is open.
+    ///
+    /// Background delivery is deliberately *not* enabled here. Each platform
+    /// owns it from its launch path (`HealthBackgroundMonitor` on the phone,
+    /// `WatchBackgroundMonitor` on the watch); a second
+    /// `enableBackgroundDelivery` call from here ran later and silently
+    /// replaced the phone monitor's `.immediate` with `.hourly`.
     private func startObservingVO2Max() {
         guard observerQuery == nil else { return }
         let query = HKObserverQuery(sampleType: vo2MaxType, predicate: nil) { [weak self] _, completionHandler, _ in
@@ -107,9 +126,6 @@ final class HealthKitManager: ObservableObject {
         }
         observerQuery = query
         healthStore.execute(query)
-        // Harmless if the background-delivery entitlement isn't present; the
-        // foreground observer still fires while the app is open.
-        healthStore.enableBackgroundDelivery(for: vo2MaxType, frequency: .hourly) { _, _ in }
     }
 
     #if DEBUG
@@ -123,8 +139,9 @@ final class HealthKitManager: ObservableObject {
         }
         latestVO2Max = 48.2
         latestSampleDate = Date()
-        age = 34
-        biologicalSex = .male
+        healthAge = 34
+        healthSex = .male
+        demographicsLoaded = true
         authorizationRequested = true
     }
 
@@ -155,8 +172,9 @@ final class HealthKitManager: ObservableObject {
         // Match the actual last sample (~6 days ago), not "now" — otherwise
         // "last synced" UI misrepresents the mock.
         latestSampleDate = history.last?.date
-        age = 34
-        biologicalSex = .male
+        healthAge = 34
+        healthSex = .male
+        demographicsLoaded = true
         authorizationRequested = true
     }
     #endif
@@ -178,8 +196,9 @@ final class HealthKitManager: ObservableObject {
         }
 
         DispatchQueue.main.async {
-            if let newAge { self.age = newAge }
-            if let newSex { self.biologicalSex = newSex }
+            self.healthAge = newAge
+            self.healthSex = newSex
+            self.demographicsLoaded = true
         }
     }
 

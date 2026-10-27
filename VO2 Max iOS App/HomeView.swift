@@ -7,6 +7,7 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject var health: HealthKitManager
     @EnvironmentObject var profile: ProfileStore
+    @Environment(\.openURL) private var openURL
 
     var onProfile: () -> Void
     var onLevels: () -> Void
@@ -43,6 +44,7 @@ struct HomeView: View {
                     VStack(spacing: 14) {
                         levelPill
                         trendLine
+                        missingDemographicsNote
                     }
                     .padding(.top, 32)
                     .padding(.bottom, 30)
@@ -136,13 +138,51 @@ struct HomeView: View {
             HStack(spacing: 7) {
                 Image(systemName: delta >= 0 ? "arrow.up" : "arrow.down")
                     .font(.volo(12, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.trendColor(for: delta))
                     .accessibilityHidden(true)
                 Text("\(delta >= 0 ? "Up" : "Down") \(abs(delta), format: .number.precision(.fractionLength(1))) over 6 months")
                     .font(.volo(15))
                     .monospacedDigit()
                     .foregroundStyle(Theme.label(0.6))
             }
+        }
+    }
+
+    /// Shown when Health is missing the age or sex the level depends on. Without
+    /// it the level silently assumed a 35-year-old man — off by up to two bands
+    /// for a woman — and the only other fix (a custom profile) is in Premium.
+    @ViewBuilder
+    private var missingDemographicsNote: some View {
+        if let message = missingDemographicsMessage {
+            Button {
+                // Current iOS ignores deep links to a specific Health screen,
+                // so this opens Health at its Summary — same as Profile's link.
+                openURL(URL(string: "x-apple-health://")!)
+            } label: {
+                (Text(message + " ")
+                    .foregroundStyle(Theme.label(0.55))
+                 + Text("Add in Health")
+                    .foregroundStyle(Theme.accent))
+                    .font(.volo(13))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 12)
+        }
+    }
+
+    private var missingDemographicsMessage: String? {
+        guard health.demographicsLoaded, !profile.useManual else { return nil }
+        switch (health.healthAge, health.healthSex) {
+        case (nil, nil):
+            return "Health doesn't have your age or biological sex, so your level assumes age \(health.age) and uses the male ranges."
+        case (nil, _):
+            return "Health doesn't have your date of birth, so your level assumes age \(health.age)."
+        case (_, nil):
+            return "Health doesn't have your biological sex, so your level uses the male ranges."
+        default:
+            return nil
         }
     }
 

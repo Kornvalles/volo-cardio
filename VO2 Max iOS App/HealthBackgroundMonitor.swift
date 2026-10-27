@@ -120,6 +120,14 @@ final class HealthBackgroundMonitor {
         }
     }
 
+    /// Treat the reading already in Health as notified. Call when the user turns
+    /// alerts on: otherwise the observer's next run — including the one at every
+    /// launch — announces a reading that may be weeks old as new.
+    func markLatestReadingNotified() async {
+        guard let sample = await latestVO2Sample() else { return }
+        UserDefaults.standard.set(sample.endDate, forKey: Keys.lastNotifiedSample)
+    }
+
     // MARK: - New reading
 
     private func handleNewReading() async {

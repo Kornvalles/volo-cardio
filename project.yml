@@ -31,6 +31,7 @@ targets:
       - path: "VO2 Max Watch App/VO2MaxHistory.swift"
       - path: "VO2 Max Watch App/Theme.swift"
       - path: "VO2 Max Watch App/Subscription.swift"
+      - path: "VO2 Max Watch App/ProfileOverride.swift"
     dependencies:
       - target: "VO2 Max Watch App"
         embed: true
@@ -107,6 +108,10 @@ targets:
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
+        # Same reason as the phone: without it `enableBackgroundDelivery`
+        # fails and the complication only learns of a new reading on its
+        # scheduled timeline refresh (see WatchBackgroundMonitor).
+        com.apple.developer.healthkit.background-delivery: true
         # Shared with the complication extension so both watch processes read
         # the same cached Premium entitlement (see PremiumCache).
         com.apple.security.application-groups:
@@ -136,6 +141,7 @@ targets:
       - path: "VO2 Max Watch App/Subscription.swift"
       - path: "VO2 Max Watch App/PremiumStatus.swift"
       - path: "VO2 Max Watch App/OpenVoloIntent.swift"
+      - path: "VO2 Max Watch App/ProfileOverride.swift"
     info:
       path: "VO2 Max Complication/Info.plist"
       properties:

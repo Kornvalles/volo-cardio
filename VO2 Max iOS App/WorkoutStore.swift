@@ -11,8 +11,6 @@ struct WorkoutSession: Identifiable, Equatable {
     let end: Date
     let activity: HKWorkoutActivityType
     let duration: TimeInterval
-    /// Active energy in kcal, when HealthKit recorded it.
-    let activeEnergy: Double?
     /// `HKMetadataKeyIndoorWorkout`. Apple only derives VO₂ Max from *outdoor*
     /// walks, runs, and hikes, so this separates the workouts that can actually
     /// move the trend from the ones that cannot.
@@ -37,7 +35,6 @@ struct TrainingWeek: Identifiable, Equatable {
     let weekStart: Date
     let sessions: Int
     let minutes: Double
-    let activeEnergy: Double
 
     var id: Date { weekStart }
 }
@@ -106,25 +103,23 @@ enum TrainingLoad {
               let lastWeek = calendar.startOfWeek(for: rangeEnd),
               firstWeek <= lastWeek else { return [] }
 
-        var buckets: [Date: (sessions: Int, minutes: Double, energy: Double)] = [:]
+        var buckets: [Date: (sessions: Int, minutes: Double)] = [:]
         for session in sessions {
             guard let week = calendar.startOfWeek(for: session.start),
                   week >= firstWeek, week <= lastWeek else { continue }
-            var bucket = buckets[week] ?? (0, 0, 0)
+            var bucket = buckets[week] ?? (0, 0)
             bucket.sessions += 1
             bucket.minutes += session.minutes
-            bucket.energy += session.activeEnergy ?? 0
             buckets[week] = bucket
         }
 
         var result: [TrainingWeek] = []
         var cursor = firstWeek
         while cursor <= lastWeek {
-            let bucket = buckets[cursor] ?? (0, 0, 0)
+            let bucket = buckets[cursor] ?? (0, 0)
             result.append(TrainingWeek(weekStart: cursor,
                                        sessions: bucket.sessions,
-                                       minutes: bucket.minutes,
-                                       activeEnergy: bucket.energy))
+                                       minutes: bucket.minutes))
             guard let next = calendar.date(byAdding: .weekOfYear, value: 1, to: cursor),
                   next > cursor else { break }
             cursor = next
@@ -287,12 +282,9 @@ final class WorkoutStore: ObservableObject {
             return
         }
 
-        // `statistics(for:)` on a workout needs read access to the underlying
-        // quantity type, not just the workout type.
-        let readTypes: Set<HKObjectType> = [
-            HKObjectType.workoutType(),
-            HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)!,
-        ]
+        // Workouts only. Active energy used to be requested too, but nothing
+        // ever showed it, and the privacy policy doesn't cover it.
+        let readTypes: Set<HKObjectType> = [HKObjectType.workoutType()]
 
         healthStore.requestAuthorization(toShare: nil, read: readTypes) { [weak self] _, error in
             Task { @MainActor in
@@ -341,7 +333,6 @@ final class WorkoutStore: ObservableObject {
             return
         }
 
-        let energyType = HKQuantityType(.activeEnergyBurned)
         sessions = workouts.map { workout in
             WorkoutSession(
                 id: workout.uuid,
@@ -349,8 +340,6 @@ final class WorkoutStore: ObservableObject {
                 end: workout.endDate,
                 activity: workout.workoutActivityType,
                 duration: workout.duration,
-                activeEnergy: workout.statistics(for: energyType)?
-                    .sumQuantity()?.doubleValue(for: .kilocalorie()),
                 isIndoor: workout.metadata?[HKMetadataKeyIndoorWorkout] as? Bool ?? false)
         }
     }
@@ -393,7 +382,6 @@ final class WorkoutStore: ObservableObject {
                     end: start.addingTimeInterval(minutes * 60),
                     activity: activity,
                     duration: minutes * 60,
-                    activeEnergy: minutes * Double(7 + next(4)),
                     isIndoor: activity == .cycling && next(3) == 0))
             }
         }

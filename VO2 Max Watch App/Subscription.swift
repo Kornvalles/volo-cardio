@@ -24,7 +24,13 @@ enum PremiumProduct {
             guard case .verified(let transaction) = result else { continue }
             guard all.contains(transaction.productID) else { continue }
             if transaction.revocationDate != nil { continue }
-            if let expiry = transaction.expirationDate, expiry < Date() { continue }
+            if let expiry = transaction.expirationDate, expiry < Date() {
+                // Past its expiry date but still entitled during a billing
+                // grace period — `currentEntitlements` includes those on
+                // purpose, and dropping them locked out subscribers whose
+                // renewal payment was being retried.
+                guard await transaction.subscriptionStatus?.state == .inGracePeriod else { continue }
+            }
             return true
         }
         return false

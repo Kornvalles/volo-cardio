@@ -21,9 +21,13 @@ struct VO2MaxPhoneApp: App {
                 .onAppear {
                     healthKitManager.requestAuthorization()
                     workoutStore.requestAuthorization()
-                    // Open the channel that carries the Premium entitlement to
-                    // the watch complication.
+                    // Open the channel that carries the Premium entitlement and
+                    // the custom profile to the watch.
                     WatchSubscriptionBridge.shared.start()
+                    WatchSubscriptionBridge.shared.send(profile: profileStore.manualOverride)
+                }
+                .onChange(of: profileStore.manualOverride) { _, override in
+                    WatchSubscriptionBridge.shared.send(profile: override)
                 }
                 // Entitlements can change while Volo isn't in front — an offer
                 // code redeemed in the App Store or through a redemption URL, a
