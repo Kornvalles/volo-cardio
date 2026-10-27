@@ -60,33 +60,35 @@ struct ContentView: View {
 
     private func levelRow(_ band: FitnessBandDisplay, value: Double, activeLevel: FitnessLevel) -> some View {
         let isActive = band.level == activeLevel
+        // The band's own color, matching the ring and pill (and the iPhone scale).
+        let color = Theme.levelColors[band.level.rawValue]
         return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(band.level.name)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(isActive ? Theme.accent : .white)
+                    .foregroundStyle(isActive ? color : .white)
                 Text(band.rangeLabel)
                     .font(.system(size: 12))
                     .monospacedDigit()
-                    .foregroundStyle(isActive ? Theme.accent.opacity(0.8) : Theme.label(0.5))
+                    .foregroundStyle(isActive ? color.opacity(0.8) : Theme.label(0.5))
             }
             Spacer(minLength: 4)
             if isActive {
                 Text(value, format: .number.precision(.fractionLength(1)))
                     .font(.system(size: 15, weight: .semibold))
                     .monospacedDigit()
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(color)
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(isActive ? Theme.accent.opacity(0.16) : Theme.white(0.06),
+        .background(isActive ? color.opacity(0.16) : Theme.white(0.06),
                     in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay {
             if isActive {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Theme.accent.opacity(0.45), lineWidth: 1)
+                    .stroke(color.opacity(0.45), lineWidth: 1)
             }
         }
         .accessibilityElement(children: .combine)

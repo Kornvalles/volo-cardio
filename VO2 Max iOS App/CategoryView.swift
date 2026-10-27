@@ -141,6 +141,9 @@ struct CategoryView: View {
     @ViewBuilder
     private func scaleRow(_ band: FitnessBandDisplay) -> some View {
         let isActive = band.level == level
+        // The band's own color, matching the ring and the Home pill — a Low
+        // reading used to be highlighted in the "good" green accent.
+        let color = Theme.levelColors[band.level.rawValue]
         HStack(spacing: 14) {
             Text(band.rangeLabel)
                 .font(.volo(13, weight: isActive ? .semibold : .regular))
@@ -157,14 +160,14 @@ struct CategoryView: View {
                         .font(.volo(14, weight: .semibold))
                         .monospacedDigit()
                 }
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(color)
                 .padding(.horizontal, 16)
                 .frame(height: 58)
                 .frame(maxWidth: .infinity)
-                .background(Theme.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: 14))
+                .background(color.opacity(0.16), in: RoundedRectangle(cornerRadius: 14))
                 .overlay(
                     RoundedRectangle(cornerRadius: 14)
-                        .stroke(Theme.accent.opacity(0.45), lineWidth: 1)
+                        .stroke(color.opacity(0.45), lineWidth: 1)
                 )
             } else {
                 HStack {
